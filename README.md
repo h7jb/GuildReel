@@ -8,7 +8,7 @@
     <img alt="No runtime dependencies" src="https://img.shields.io/badge/runtime_dependencies-0-ffb993?style=flat-square">
     <a href="https://discord.gg/wx2evxe9bg"><img alt="Join our Discord" src="https://img.shields.io/badge/Discord-Join_community-686be8?style=flat-square"></a>
   </p>
-  <p><a href="https://github.com/h7jb/GuildReel/raw/refs/heads/main/docs/index.html"><b>Download Studio</b></a> · <a href="docs/handlers.md">Handler API</a> · <a href="README.ar.md">العربية</a> · <a href="https://discord.gg/wx2evxe9bg">Community</a></p>
+  <p><a href="https://h7jb.github.io/GuildReel/"><b>▶ Try GuildReel live</b></a> · <a href="https://github.com/h7jb/GuildReel/raw/refs/heads/main/docs/index.html"><b>Download Studio</b></a> · <a href="docs/handlers.md">Handler API</a> · <a href="README.ar.md">العربية</a> · <a href="https://discord.gg/wx2evxe9bg">Community</a></p>
 </div>
 
 Can another member close someone else's support ticket? Try it as **Mina**, **Leo** and **Sam**, then turn those clicks into a repeatable test. GuildReel runs locally with fictional users. The built-in scenarios need no bot token, login or test server.
@@ -17,7 +17,7 @@ Can another member close someone else's support ticket? Try it as **Mina**, **Le
 
 ## Try it in a minute
 
-Download the [standalone HTML file](https://github.com/h7jb/GuildReel/raw/refs/heads/main/docs/index.html) and open it in a modern browser. If the browser shows source, save it as `index.html` first. The interface supports English and Arabic.
+[Launch Studio in your browser](https://h7jb.github.io/GuildReel/) and start with **Tickets**. To use it offline, download the [standalone HTML file](https://github.com/h7jb/GuildReel/raw/refs/heads/main/docs/index.html) and open it in a modern browser. If the browser shows source, save it as `index.html` first. The interface supports English and Arabic.
 
 1. As **Mina**, click **Open ticket**. Enter a subject and submit.
 2. Switch to **Leo** and click **Close ticket**. Look for the private denial in the observer view.
