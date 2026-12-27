@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "scenario": "moderation",
+  "steps": [
+    {
+      "action": {
+        "kind": "purge",
+        "actor": 0,
+        "value": "10"
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Missing permission: ManageMessages.",
+        "ephemeral": true,
+        "buttons": []
+      }
+    },
+    {
+      "action": {
+        "kind": "purge",
+        "actor": 2,
+        "value": "10"
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Clear 10 simulated messages?",
+        "ephemeral": false,
+        "buttons": [
+          "confirm",
+          "cancel"
+        ]
+      }
+    },
+    {
+      "action": {
+        "kind": "confirm",
+        "actor": 2,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Simulated clearing 10 messages.",
+        "ephemeral": false,
+        "buttons": []
+      }
+    }
+  ]
+}

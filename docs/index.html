@@ -1,0 +1,1449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111218">
+<meta name="description" content="Record a Discord bot interaction, switch roles and replay it as a local test. Try GuildReel without signing in.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b6a4ff'/%3E%3Cpath d='M24 9A10 10 0 1 0 25 22V16H15' fill='none' stroke='%2314131c' stroke-width='5'/%3E%3C/svg%3E">
+<title>GuildReel — Bot simulator</title>
+<style>* {
+  box-sizing: border-box;
+}
+:root {
+  color-scheme: dark;
+  --bg: #111216;
+  --panel: #17181e;
+  --line: #2b2c35;
+  --soft: #a2a5b4;
+  --violet: #b49aff;
+  --mint: #6ad9ba;
+  --white: #f3f3fa;
+  --mono: Consolas, 'Liberation Mono', monospace;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--white);
+  font:
+    14px/1.5 system-ui,
+    'Segoe UI',
+    sans-serif;
+}
+button,
+input {
+  color: inherit;
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 13px;
+  font-weight: 560;
+  transition:
+    background 0.14s,
+    color 0.14s;
+}
+button:hover {
+  background: #ffffff0d;
+  color: #fff;
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+svg {
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+h3 {
+  font-size: 11px;
+  color: #a1a3b1;
+  letter-spacing: 1.35px;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+  font-weight: 650;
+}
+small {
+  font-size: 12px;
+  color: var(--soft);
+}
+header,
+.brand,
+.nav,
+.live,
+.channel,
+.bar,
+#composer,
+.controls,
+.by,
+.person,
+.line,
+.row,
+#quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header {
+  height: 74px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 26px;
+  justify-content: space-between;
+  background: #131419;
+}
+.brand {
+  font-size: 23px;
+  letter-spacing: -1.1px;
+  font-weight: 750;
+  direction: ltr;
+}
+.nav {
+  gap: 12px;
+}
+.live {
+  color: #bbccca;
+  font-size: 12px;
+  margin-inline-end: 10px;
+  gap: 8px;
+}
+.live i {
+  height: 7px;
+  width: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 0 4px #66e3be13;
+}
+#lang,
+#guide,
+#save {
+  border: 1px solid #353640;
+  background: #1c1d24;
+}
+#lang,
+#guide {
+  padding: 6px 12px;
+}
+#lang:hover,
+#guide:hover,
+#save:hover {
+  background: #30303b;
+}
+main {
+  display: grid;
+  grid-template-columns: clamp(218px, 18vw, 290px) minmax(0, 1fr) clamp(305px, 26vw, 420px);
+  height: calc(100dvh - 74px);
+  min-height: 655px;
+}
+.side,
+.chat,
+.trace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+}
+.side,
+.trace {
+  background: #15161b;
+}
+.side {
+  border-inline-end: 1px solid var(--line);
+  gap: 32px;
+  overflow: auto;
+  padding: 26px 15px 19px;
+}
+.side h3 {
+  padding-inline: 11px;
+}
+.side button {
+  padding: 11px;
+  display: flex;
+  justify-content: start;
+  gap: 12px;
+  width: 100%;
+  text-align: start;
+  color: #c5c6d1;
+  margin: 3px 0;
+  border: 1px solid transparent;
+  font-size: 14px;
+}
+.side .chosen {
+  color: #ddd4ff;
+  background: #252137;
+  border-color: #42365f;
+}
+.side .chosen svg {
+  color: var(--violet);
+}
+.person span {
+  display: grid;
+}
+.person small {
+  font-size: 11px;
+  font-weight: 400;
+}
+.person:after {
+  content: '';
+  margin-inline-start: auto;
+  width: 11px;
+  height: 11px;
+  border: 1px solid #535562;
+  border-radius: 100%;
+}
+.person[aria-pressed='true']:after {
+  box-shadow: inset 0 0 0 3px #20192f;
+  background: var(--violet);
+  border-color: var(--violet);
+}
+.side .person[aria-pressed='true'] {
+  background: #20212a;
+  color: white;
+}
+.note {
+  margin-top: auto;
+  border-radius: 13px;
+  background: linear-gradient(130deg, #272238, #1c1b27);
+  border: 1px solid #3c344c;
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+}
+.note small {
+  line-height: 1.6;
+  color: #c1bacf;
+}
+.channel,
+.bar {
+  min-height: 60px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 20px;
+}
+.channel b,
+.bar b {
+  font-size: 15px;
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+}
+.hash {
+  font-size: 22px;
+  color: #9697ab;
+}
+.spacer {
+  flex: 1;
+}
+.channel button,
+.bar button {
+  color: var(--soft);
+  font-size: 12px;
+  padding: 7px 6px;
+}
+.chat {
+  background: #1b1c23;
+}
+#feed {
+  overflow: auto;
+  flex: 1;
+  padding: 0 clamp(20px, 2.4vw, 40px) 18px;
+  scrollbar-width: thin;
+}
+.intro {
+  padding-top: clamp(24px, 5vh, 65px);
+}
+.intro > svg {
+  background: #292539;
+  color: #b69eff;
+  padding: 13px;
+  border-radius: 17px;
+  border: 1px solid #494060;
+}
+h1 {
+  font-weight: 720;
+  letter-spacing: -1px;
+  font-size: clamp(24px, 2.15vw, 36px);
+  margin: 12px 0 5px;
+  line-height: 1.2;
+}
+.intro p {
+  font-size: 14px;
+  color: #b1b1c2;
+  margin: 0;
+  max-width: 520px;
+  line-height: 1.6;
+}
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 11px var(--mono);
+  color: #9698a7;
+  margin: 23px 0;
+}
+.divider:before,
+.divider:after {
+  content: '';
+  height: 1px;
+  flex: 1;
+  background: #32333d;
+}
+.line {
+  align-items: flex-start;
+  gap: 13px;
+  margin-top: 21px;
+}
+.line > div {
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.by {
+  gap: 8px;
+  margin-bottom: 4px;
+  font-weight: 650;
+}
+.by small {
+  color: #9295a7;
+  font-size: 11px;
+  font-weight: 400;
+}
+.by em {
+  font: 700 10px system-ui;
+  background: #7660cb;
+  color: white;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.cmd {
+  display: inline-block;
+  direction: ltr;
+  font: 14px/1.6 var(--mono);
+  padding: 2px 8px;
+  color: #d3c4ff;
+  border-radius: 5px;
+  background: #383151;
+  white-space: pre-wrap;
+  max-width: 100%;
+}
+.bubble {
+  position: relative;
+  border-radius: 5px 12px 12px 5px;
+  background: #23252f;
+  max-width: 460px;
+  padding: 15px 17px;
+  border-inline-start: 3px solid var(--violet);
+  margin-top: 10px;
+  color: #d7d7e3;
+  line-height: 1.65;
+}
+.bubble strong {
+  display: block;
+  font-size: 15px;
+  color: #f2f1f8;
+  margin-bottom: 3px;
+}
+.bubble.deny {
+  border-color: #ffad80;
+}
+.bubble small {
+  color: #ffbb8d;
+}
+.primary,
+.send {
+  background: #b79dff;
+  color: #1d1239;
+  font-weight: 670;
+}
+.primary:hover,
+.send:hover {
+  background: #cfbcff;
+  color: #160c2e;
+}
+.bubble button {
+  margin-top: 13px;
+  margin-inline-end: 6px;
+}
+.bubble input {
+  background: #191a20;
+  border: 1px solid #474657;
+  padding: 10px;
+  width: 100%;
+  border-radius: 6px;
+  margin-top: 10px;
+}
+.compose {
+  padding: 12px clamp(16px, 2.4vw, 40px) 24px;
+}
+#composer {
+  padding: 10px 11px 10px 14px;
+  background: #24252f;
+  border: 1px solid #3d3e4b;
+  border-radius: 13px;
+}
+#composer:focus-within {
+  border-color: #9280c3;
+}
+#input {
+  outline: none;
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  padding: 6px;
+}
+input::placeholder {
+  color: #a6a6b5;
+}
+.send {
+  height: 34px;
+  width: 34px;
+}
+#quick {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+#quick button {
+  border: 1px solid #393945;
+  border-radius: 7px;
+  color: #c6c7d2;
+  padding: 4px 9px;
+  font: 12px/1.5 var(--mono);
+}
+.trace {
+  border-inline-start: 1px solid var(--line);
+}
+.bar b svg {
+  color: var(--violet);
+}
+#count {
+  color: var(--soft);
+  border-radius: 6px;
+  background: #292a34;
+  font: 12px var(--mono);
+  padding: 3px 6px;
+}
+.events {
+  flex: 1;
+  min-height: 92px;
+  overflow: auto;
+  padding: 11px 13px;
+  scrollbar-width: thin;
+}
+.events button {
+  justify-content: flex-start;
+  width: 100%;
+  padding: 12px 10px;
+  gap: 11px;
+  text-align: start;
+}
+.events button[aria-current='true'] {
+  background: #252335;
+}
+.events span {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+.events strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.events small {
+  font-weight: 400;
+  font-size: 11px;
+  margin-top: 3px;
+}
+.events code {
+  color: #9596a8;
+  font-size: 11px;
+}
+.events svg {
+  color: var(--mint);
+}
+.events .denied {
+  color: #ffb58b;
+}
+.events .failed {
+  color: #ff8383;
+}
+.result {
+  font-size: 12px;
+  margin: 0 18px;
+  color: var(--mint);
+  padding: 10px 0;
+}
+.result.fail {
+  color: #ff9898;
+}
+.inspect {
+  border-top: 1px solid var(--line);
+  min-height: 210px;
+}
+.inspect .bar {
+  border: none;
+  justify-content: space-between;
+  min-height: 47px;
+}
+.bar h3 {
+  margin: 0;
+}
+pre {
+  margin: 0 18px;
+  padding: 14px;
+  font: 12px/1.7 var(--mono);
+  color: #d6d6e5;
+  overflow: auto;
+  max-height: clamp(190px, 27vh, 340px);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 10px;
+  background: #0f1014;
+  border: 1px solid #292a34;
+  scrollbar-width: thin;
+  text-align: left;
+}
+pre .key {
+  color: #bbabff;
+}
+pre .val {
+  color: #86ddc4;
+}
+.controls {
+  padding: 17px 18px;
+}
+.controls button {
+  flex: 1;
+  padding: 11px 5px;
+}
+dialog {
+  color: var(--white);
+  background: #202029;
+  border: 1px solid #41414e;
+  border-radius: 15px;
+  padding: 24px;
+  width: min(480px, 92vw);
+  line-height: 1.7;
+}
+dialog::backdrop {
+  background: #06060bbc;
+}
+dialog form {
+  float: right;
+}
+dialog form button {
+  font-size: 24px;
+  padding: 0 10px;
+}
+dialog h2 {
+  margin: 0;
+}
+dialog p {
+  color: #cdccd9;
+}
+dialog code {
+  color: #c8b3ff;
+  overflow-wrap: anywhere;
+}
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #17131f;
+  background: #eee9ff;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px #0006;
+  padding: 12px 20px;
+}
+[dir='rtl'] h1,
+[dir='rtl'] h3 {
+  letter-spacing: 0;
+}
+[dir='rtl'] .brand {
+  letter-spacing: -1px;
+}
+@media (max-width: 1020px) {
+  main {
+    grid-template-columns: 1fr 300px;
+    height: auto;
+    min-height: calc(100dvh - 74px);
+  }
+  .side {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 6px;
+    padding: 10px;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+  }
+  #scenarios,
+  #actors {
+    display: flex;
+  }
+  .side h3,
+  .note,
+  .person:after {
+    display: none;
+  }
+  .side button {
+    width: auto;
+    margin: 0;
+    padding: 6px 9px;
+    font-size: 12px;
+    gap: 6px;
+  }
+  .chat,
+  .trace {
+    height: max(640px, calc(100dvh - 166px));
+  }
+}
+@media (max-width: 740px) {
+  header {
+    padding: 0 13px;
+    height: 60px;
+  }
+  .brand {
+    font-size: 19px;
+    gap: 6px;
+  }
+  .brand svg {
+    width: 30px;
+  }
+  .nav {
+    gap: 6px;
+  }
+  .live {
+    display: none;
+  }
+  #lang,
+  #guide {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+  main {
+    display: block;
+  }
+  .side > div {
+    width: 100%;
+  }
+  #scenarios,
+  #actors {
+    justify-content: space-between;
+    gap: 3px;
+  }
+  .side button {
+    flex: 1;
+    justify-content: center;
+    font-size: 11px;
+    padding: 6px 2px;
+  }
+  .side button > svg {
+    width: 17px;
+  }
+  .side .person svg {
+    width: 26px;
+  }
+  .side .person {
+    justify-content: start;
+    padding-inline: 7px;
+  }
+  .person small {
+    font-size: 10px;
+  }
+  .chat {
+    height: clamp(550px, calc(100dvh - 183px), 820px);
+  }
+  .channel {
+    min-height: 47px;
+  }
+  .intro {
+    padding-top: 16px;
+  }
+  .intro > svg {
+    display: none;
+  }
+  h1 {
+    font-size: 23px;
+    margin-top: 0;
+  }
+  .intro p {
+    font-size: 13px;
+  }
+  .divider {
+    margin: 13px 0;
+  }
+  .line {
+    margin-top: 15px;
+    gap: 8px;
+  }
+  .line > svg {
+    width: 30px;
+    height: 30px;
+  }
+  .bubble {
+    padding: 11px 13px;
+    font-size: 13px;
+  }
+  .compose {
+    padding-bottom: 14px;
+  }
+  .trace {
+    height: auto;
+  }
+  .events {
+    min-height: 110px;
+    max-height: 280px;
+    flex: auto;
+  }
+  #toast {
+    width: max-content;
+    max-width: 90%;
+  }
+}
+a {
+  color: var(--violet);
+}
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#b6a4ff"/><path d="M32.5 12a14 14 0 1 0 1.5 19V22h-11" fill="none" stroke="#14131c" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="18" width="17" height="8" rx="1.2" fill="#14131c"/><path d="M22 19.5v5l4-2.5Z" fill="#b6a4ff"/></svg> GuildReel</div>
+ <div class="nav"><span class="live"><i></i><span data-t="local"></span></span><button id="lang">العربية</button><button id="guide" data-t="guide"></button></div>
+</header>
+<main>
+ <aside class="side">
+  <div><h3 data-t="scenarios"></h3><div id="scenarios"></div></div>
+  <div><h3 data-t="actor"></h3><div id="actors"></div></div>
+  <div class="note"><svg width="74" height="58" viewBox="0 0 74 58" aria-hidden="true">
+   <path d="M8 13L55 4L66 41L19 51Z" fill="#927bec" stroke="#171720" stroke-width="2"/>
+   <g transform="translate(5 9) rotate(7 29 19)" stroke="#171720" stroke-width="2">
+   <rect width="58" height="38" rx="6" fill="#c3b5ff"/><rect x="6" y="6" width="46" height="21" rx="4" fill="#faf0cb"/>
+   <path d="M9 13h40" stroke="#fa947b" stroke-width="5"/><rect x="12" y="11" width="34" height="12" rx="6" fill="#171720"/>
+   <circle cx="19" cy="17" r="4" fill="#eeeefa"/><circle cx="39" cy="17" r="4" fill="#eeeefa"/>
+   <path d="M13 37l4-6h24l4 6" fill="#9175e7"/></g></svg>
+   <strong data-t="note"></strong><small data-t="tip"></small>
+  </div>
+ </aside>
+ <section class="chat">
+  <div class="channel"><span class="hash">#</span><b id="room"></b><span class="spacer"></span>
+  <button id="reset" data-ico="reset" data-t="reset"></button></div>
+  <div id="feed" role="log" aria-live="polite"></div>
+  <div class="compose">
+   <div id="quick"></div>
+   <form id="composer"><span id="face"></span><input id="input" maxlength="120" autocomplete="off" aria-label="Command"><button class="send" aria-label="Send" data-ico="arrow"></button></form>
+  </div>
+ </section>
+ <aside class="trace">
+   <div class="bar"><b data-ico="activity" data-t="trace"></b><span id="count"></span><span class="spacer"></span><button id="import" data-ico="upload" data-t="import"></button><input type="file" accept=".json" id="picker" hidden></div>
+   <div class="events" id="events"></div>
+   <div class="result" id="result" role="status"></div>
+   <div class="inspect"><div class="bar"><h3 data-t="payload"></h3><button id="copy" data-ico="copy" data-t="copy"></button></div><pre id="payload" dir="ltr"></pre></div>
+   <div class="controls"><button class="primary" id="play" data-ico="play" data-t="replay"></button><button id="save" data-ico="download" data-t="save"></button></div>
+ </aside>
+</main>
+<dialog id="dialog"><form method="dialog"><button aria-label="Close">×</button></form><div id="info"></div></dialog>
+<div id="toast" role="status" hidden></div>
+<script>'use strict';
+// The shared, network-free interaction model for Studio and the Node runner.
+const actors = [
+  { name: 'Mina', id: '10001', role: 'Member' },
+  { name: 'Leo', id: '10002', role: 'Member' },
+  { name: 'Sam', id: '10003', role: 'Moderator' }
+];
+const scenarios = ['support', 'moderation', 'welcome'];
+const allowed = {
+  support: ['ticket', 'open', 'submit', 'close'],
+  moderation: ['purge', 'confirm', 'cancel'],
+  welcome: ['join', 'verify', 'leave']
+};
+const commands = ['ticket', 'purge'];
+const forms = ['submit'];
+const limit = 100;
+function validateAction(scenario, action) {
+  if (
+    !scenarios.includes(scenario) ||
+    !action ||
+    !allowed[scenario].includes(action.kind) ||
+    !Number.isInteger(action.actor) ||
+    !actors[action.actor] ||
+    typeof action.value !== 'string' ||
+    action.value.length > 120
+  )
+    throw Error('Invalid interaction');
+  if (action.kind === 'submit' && !action.value.trim()) throw Error('A subject is required');
+  if (action.kind === 'purge' && !/^(?:[1-9]|[1-9][0-9]|100)$/.test(action.value))
+    throw Error('Use /purge 1–100');
+}
+function validateReel(data) {
+  if (
+    data?.version !== 1 ||
+    !scenarios.includes(data.scenario) ||
+    !Array.isArray(data.steps) ||
+    data.steps.length > limit ||
+    !data.steps.length
+  )
+    throw Error('Invalid reel format (v1)');
+  for (const step of data.steps) {
+    validateAction(data.scenario, step?.action);
+    if (!step.expect || typeof step.expect.content !== 'string') throw Error('Missing expectation');
+  }
+  return data;
+}
+
+function createSession(scenario, handler = createDemoHandler()) {
+  if (!scenarios.includes(scenario) || typeof handler !== 'function')
+    throw Error('Invalid session');
+  const steps = [];
+  let busy = false;
+  return {
+    async send(kind, actor = 0, value = '') {
+      if (busy) throw Error('Await the previous interaction first');
+      if (steps.length >= limit) throw Error('Reel full. Export and reset to continue.');
+      const action = { kind, actor, value };
+      validateAction(scenario, action);
+      const user = actors[actor];
+      const command = commands.includes(kind);
+      const modal = forms.includes(kind);
+      const memberEvent = ['join', 'leave'].includes(kind);
+      let output;
+      const respond = (data, type) => {
+        if (output) throw Error('Already acknowledged');
+        const payload = typeof data === 'string' ? { content: data } : data;
+        if (typeof payload?.content !== 'string') throw Error('Expected text content');
+        output = {
+          type,
+          content: payload.content,
+          ephemeral: Boolean(payload.ephemeral),
+          buttons: [...(payload.buttons ?? [])]
+        };
+      };
+      const interaction = {
+        id: String(steps.length + 1),
+        guildId: '20001',
+        channelId: '3000' + scenarios.indexOf(scenario),
+        user: { id: user.id, username: user.name },
+        role: user.role,
+        event: memberEvent
+          ? kind === 'join'
+            ? 'guildMemberAdd'
+            : 'guildMemberRemove'
+          : 'interactionCreate',
+        commandName: command ? kind : undefined,
+        customId: command || memberEvent ? undefined : kind,
+        isChatInputCommand: () => command,
+        isButton: () => !command && !modal && !memberEvent,
+        isModalSubmit: () => modal,
+        memberPermissions: {
+          has: (flag) => user.role === 'Moderator' && flag === 'ManageMessages'
+        },
+        options: {
+          getInteger: (key) => (kind === 'purge' && key === 'amount' ? Number(value) : null)
+        },
+        fields: { getTextInputValue: (key) => (modal && key === 'subject' ? value : '') },
+        reply: (data) => respond(data, 'reply'),
+        showModal: (data) => respond(data, 'modal')
+      };
+      busy = true;
+      try {
+        await handler(interaction);
+        if (!output) throw Error('No response to ' + kind);
+        const step = { action, expect: output };
+        steps.push(step);
+        return structuredClone(step);
+      } finally {
+        busy = false;
+      }
+    },
+    snapshot() {
+      return structuredClone({ version: 1, scenario, steps });
+    }
+  };
+}
+
+function createDemoHandler() {
+  let owner = null;
+  const formsOpen = new Set(),
+    purge = new Map(),
+    members = new Map();
+  return async (i) => {
+    const id = i.user.id;
+    const say = (content, buttons = []) => i.reply({ content, buttons });
+    const deny = (content) => i.reply({ content, ephemeral: true });
+    if (i.event === 'guildMemberAdd') {
+      if (members.has(id)) return deny('Already in the server.');
+      members.set(id, false);
+      return say('Welcome, ' + i.user.username + '! Verify to unlock the member channels.', [
+        'verify'
+      ]);
+    }
+    if (i.event === 'guildMemberRemove')
+      return members.delete(id)
+        ? say(i.user.username + ' left the server.')
+        : deny('This user is not in the server.');
+    if (i.commandName === 'ticket')
+      return say('Need a hand? Open a private ticket and tell the team what happened.', ['open']);
+    if (i.commandName === 'purge') {
+      if (!i.memberPermissions.has('ManageMessages'))
+        return deny('Missing permission: ManageMessages.');
+      const n = i.options.getInteger('amount');
+      purge.set(id, n);
+      return say('Clear ' + n + ' simulated messages?', ['confirm', 'cancel']);
+    }
+    switch (i.customId) {
+      case 'open':
+        if (owner) return deny('A ticket is already open in this channel.');
+        formsOpen.add(id);
+        return i.showModal({ content: 'What do you need help with?' });
+      case 'submit':
+        if (!formsOpen.delete(id)) return deny('Open the ticket form first.');
+        if (owner) return deny('This channel already has a ticket.');
+        owner = id;
+        return say('Ticket opened • ' + i.fields.getTextInputValue('subject'), ['close']);
+      case 'close':
+        if (!owner) return deny('There is no active ticket.');
+        if (id !== owner && !i.memberPermissions.has('ManageMessages'))
+          return deny('Only the ticket owner or a moderator can close this ticket.');
+        owner = null;
+        return say('Ticket closed by ' + i.user.username + '.');
+      case 'verify':
+        if (!members.has(id)) return deny('Join the server first.');
+        if (members.get(id)) return deny('Already verified.');
+        members.set(id, true);
+        return say(i.user.username + ' is verified. Member channels unlocked.');
+      case 'cancel':
+      case 'confirm': {
+        if (!purge.has(id)) return deny('No pending action for this user.');
+        const count = purge.get(id);
+        purge.delete(id);
+        return say(
+          i.customId === 'cancel'
+            ? 'Purge cancelled.'
+            : 'Simulated clearing ' + count + ' messages.'
+        );
+      }
+      default:
+        throw Error('Unknown interaction');
+    }
+  };
+}
+async function replay(data, handler) {
+  const { scenario, steps } = validateReel(data);
+  const session = createSession(scenario, handler);
+  const results = [];
+  for (const { action, expect } of steps) {
+    const actual = (await session.send(action.kind, action.actor, action.value)).expect;
+    const pass =
+      ['type', 'content', 'ephemeral'].every((key) => actual[key] === expect[key]) &&
+      JSON.stringify(actual.buttons) === JSON.stringify(expect.buttons);
+    results.push({ action, pass, actual, expected: expect });
+  }
+  return results;
+}
+
+const $ = (id) => document.getElementById(id);
+const icons = {
+  support: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M14 6v2m0 3v2m0 3v2',
+  moderation: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6z M8 12l3 3 5-6',
+  welcome:
+    'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M19 7v7m-3.5-3.5h7',
+  arrow: 'M12 20V4m-7 7 7-7 7 7',
+  reset: 'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
+  activity: 'M2 12h5l3-9 4 18 3-9h5',
+  play: 'M6 4v16l14-8z',
+  upload: 'M12 16V3M7 8l5-5 5 5M3 15v6h18v-6',
+  download: 'M12 3v13m-5-5 5 5 5-5M3 15v6h18v-6',
+  copy: 'M8 8h12v13H8z M15 5V3H3v12h2',
+  ok: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12l3 3 5-6',
+  stop: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12h8'
+};
+function icon(name, size = 17, cls = '') {
+  return (
+    '<svg aria-hidden="true" class="' +
+    cls +
+    '" width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
+    icons[name] +
+    '"/></svg>'
+  );
+}
+function face(index, size = 39) {
+  const color = ['#ffad8d', '#77dfc9', '#ffda84', '#b89aff'][index];
+  const shapes = [
+    '<path d="M4 28V17L6 6l9 6h10l9-6 2 12v10" fill="#492b40"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#ffdfbc"/>',
+    '<path d="M4 25q1-11 6-13Q6 3 12 3q5 0 5 8h6q0-8 6-8 5 0 2 10 6 5 5 14" fill="#23545b"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#acf3dc"/>',
+    '<rect x="5" y="12" width="30" height="23" rx="10" fill="#fff0b7"/><path d="M4 16Q5 2 19 4q14-1 16 12H2" fill="#884c33"/><path d="M6 16h32" stroke="#4d3433" stroke-width="3"/>',
+    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#282344"/><path d="M20 10V5" stroke="#282344" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>'
+  ];
+  return (
+    '<svg aria-hidden="true" width="' +
+    size +
+    '" height="' +
+    size +
+    '" viewBox="0 0 40 40"><rect width="40" height="40" rx="' +
+    (index === 3 ? 12 : 20) +
+    '" fill="' +
+    color +
+    '"/>' +
+    shapes[index] +
+    '<path d="M14 21v3m12-3v3m-9 4q3 3 6 0" stroke="' +
+    (index === 3 ? '#deceff' : '#31233c') +
+    '" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>'
+  );
+}
+let imported = null;
+let ar = false,
+  scene = 'support',
+  who = 0,
+  session,
+  steps = [],
+  select = 0,
+  results = [],
+  running = false,
+  timer,
+  payload;
+const words = {
+  local: ['Local only', 'محلي فقط'],
+  guide: ['Quick guide', 'دليل سريع'],
+  scenarios: ['Scenarios', 'السيناريوهات'],
+  actor: ['Act as', 'جرّب بحساب'],
+  note: ['Replays are tests.', 'كل تسجيل هو اختبار'],
+  tip: [
+    'Export a reel and run it against your own handler in Node.js.',
+    'صدّر التسجيل واختبر دالتك محليا باستخدام Node.js.'
+  ],
+  reset: ['Reset', 'إعادة ضبط'],
+  trace: ['Event log', 'سجل الأحداث'],
+  import: ['Import', 'استيراد'],
+  payload: ['Interaction', 'التفاعل'],
+  copy: ['Copy', 'نسخ'],
+  replay: ['Replay', 'إعادة تشغيل'],
+  save: ['Export', 'تصدير'],
+  support: ['Tickets', 'التذاكر'],
+  moderation: ['Moderation', 'الإشراف'],
+  welcome: ['Onboarding', 'الترحيب'],
+  supportTitle: ['Support desk', 'مكتب الدعم'],
+  moderationTitle: ['Permission check', 'فحص الصلاحيات'],
+  welcomeTitle: ['Welcome lounge', 'استقبال الأعضاء'],
+  supportHint: [
+    'Open a ticket as Mina. Switch to Leo and try to close it, then try again as a moderator.',
+    'افتح تذكرة باسم مينا. جرّب إغلاقها باسم ليو، ثم حاول بحساب المشرف.'
+  ],
+  moderationHint: [
+    'Mina cannot clear messages. Switch to Sam and run /purge 10 to test the moderator path.',
+    'مينا لا تملك صلاحية حذف الرسائل. اختر سام وجرّب أمر الحذف كمشرف.'
+  ],
+  welcomeHint: [
+    'Verify a new member. Try the same button twice, then leave and rejoin.',
+    'فعّل عضوية المستخدم. جرّب الزر مرتين، ثم غادر وارجع مجددا.'
+  ],
+  start: ['Simulation started', 'بداية المحاكاة'],
+  open: ['Open ticket', 'فتح تذكرة'],
+  submit: ['Submit ticket', 'إرسال التذكرة'],
+  close: ['Close ticket', 'إغلاق التذكرة'],
+  confirm: ['Confirm', 'تأكيد'],
+  cancel: ['Cancel', 'إلغاء'],
+  verify: ['Verify', 'تفعيل'],
+  join: ['Join server', 'دخول السيرفر'],
+  leave: ['Leave server', 'مغادرة السيرفر'],
+  subject: ['Ticket subject', 'عنوان التذكرة'],
+  private: ['Ephemeral reply', 'رد خاص'],
+  full: ['Export your reel and reset to continue.', 'صدّر التسجيل ثم أعد الضبط للمتابعة.'],
+  copied: ['Copied interaction', 'تم النسخ'],
+  bad: ['Try a command shown above.', 'جرّب أحد الأوامر المقترحة.'],
+  wipe: [
+    'Replace the current reel? Export first to keep it.',
+    'استبدال التسجيل الحالي؟ صدّره أولا للاحتفاظ به.'
+  ],
+  bot: ['Bot response', 'رد البوت'],
+  ticketTitle: ['Create a support ticket', 'فتح تذكرة دعم'],
+  match: ['matched', 'متطابقة'],
+  diff: ['response changed', 'تغيّر الرد'],
+  help: ['Run your first reel', 'جرّب تسجيلك الأول']
+};
+const t = (k) => words[k]?.[ar ? 1 : 0] ?? k;
+const esc = (x) =>
+  String(x)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;');
+const label = (a) =>
+  ['ticket', 'purge'].includes(a.kind) ? '/' + a.kind + (a.value ? ' ' + a.value : '') : t(a.kind);
+const quick = {
+  support: ['/ticket'],
+  moderation: ['/purge 10', '/purge 50'],
+  welcome: ['/join', '/leave']
+};
+const first = {
+  support: ['ticket', 0, ''],
+  moderation: ['purge', 0, '10'],
+  welcome: ['join', 0, '']
+};
+function toast(message) {
+  clearTimeout(timer);
+  $('toast').textContent = message;
+  $('toast').hidden = false;
+  timer = setTimeout(() => ($('toast').hidden = true), 3200);
+}
+function sidebar() {
+  $('scenarios').innerHTML = scenarios
+    .map(
+      (s) =>
+        '<button class="' +
+        (scene === s ? 'chosen' : '') +
+        '" data-s="' +
+        s +
+        '" aria-pressed="' +
+        (scene === s) +
+        '">' +
+        icon(s, 20) +
+        t(s) +
+        '</button>'
+    )
+    .join('');
+  $('actors').innerHTML = actors
+    .map(
+      (u, i) =>
+        '<button class="person" data-user="' +
+        i +
+        '" aria-pressed="' +
+        (i === who) +
+        '">' +
+        face(i, 34) +
+        '<span>' +
+        u.name +
+        '<small>' +
+        (ar ? (i === 2 ? 'مشرف' : 'عضو') : u.role) +
+        '</small></span></button>'
+    )
+    .join('');
+  $('face').innerHTML = face(who, 30);
+  $('input').placeholder = (ar ? 'جرّب ' : 'Try ') + quick[scene][0] + ' · ' + actors[who].name;
+  $('quick').innerHTML = quick[scene]
+    .map((k) => '<button dir="ltr" data-command="' + k + '">' + k + '</button>')
+    .join('');
+}
+function draw(scroll = true) {
+  document.documentElement.lang = ar ? 'ar' : 'en';
+  document.documentElement.dir = ar ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)));
+  document
+    .querySelectorAll('[data-ico]')
+    .forEach((el) => (el.innerHTML = icon(el.dataset.ico) + esc(el.textContent)));
+  $('lang').textContent = ar ? 'English' : 'العربية';
+  $('room').textContent = { support: 'support', moderation: 'mod-tools', welcome: 'welcome' }[
+    scene
+  ];
+  sidebar();
+  let html =
+    '<div class="intro">' +
+    icon(scene, 56) +
+    '<h1>' +
+    t(scene + 'Title') +
+    '</h1><p>' +
+    t(scene + 'Hint') +
+    '</p></div><div class="divider">' +
+    t('start') +
+    '</div>';
+  const line = (id, n, content) =>
+    '<div class="line">' +
+    face(id) +
+    '<div><div class="by">' +
+    (id === 3 ? 'ReelBot <em>BOT</em>' : actors[id].name) +
+    '<small>#' +
+    String(n + 1).padStart(2, '0') +
+    '</small></div>' +
+    content +
+    '</div></div>';
+  steps.forEach(({ action: a, expect: e }, n) => {
+    html += line(a.actor, n, '<span class="cmd">' + esc(label(a)) + '</span>');
+    const pending = e.type === 'modal' && n === steps.length - 1 && a.actor === who && !running;
+    const buttons = e.buttons
+      .map(
+        (k) =>
+          '<button class="' +
+          (k === 'cancel' ? '' : 'primary') +
+          '" data-do="' +
+          k +
+          '">' +
+          (k === 'open' ? icon('support') : '') +
+          t(k) +
+          '</button>'
+      )
+      .join('');
+    html += line(
+      3,
+      n,
+      '<div class="bubble ' +
+        (e.ephemeral ? 'deny' : '') +
+        '">' +
+        (e.ephemeral
+          ? '<small>' + t('private') + '</small><br>'
+          : a.kind === 'ticket'
+            ? '<strong>' + t('ticketTitle') + '</strong>'
+            : '') +
+        '<span dir="auto">' +
+        esc(e.content) +
+        '</span>' +
+        (buttons ? '<div>' + buttons + '</div>' : '') +
+        (pending
+          ? '<form id="subject"><input name="value" placeholder="' +
+            t('subject') +
+            '" required maxlength="120" aria-label="' +
+            t('subject') +
+            '"><button class="primary">' +
+            t('submit') +
+            '</button></form>'
+          : '') +
+        '</div>'
+    );
+  });
+  $('feed').innerHTML = html;
+  if (scroll) $('feed').scrollTop = $('feed').scrollHeight;
+  if ($('subject'))
+    $('subject').onsubmit = (ev) => {
+      ev.preventDefault();
+      const v = ev.target.elements.value.value.trim();
+      if (v) send('submit', v);
+    };
+  $('count').textContent = steps.length;
+  $('events').innerHTML = steps
+    .map(({ action: a, expect: e }, n) => {
+      const mismatch = results[n]?.pass === false;
+      return (
+        '<button data-step="' +
+        n +
+        '" aria-current="' +
+        (select === n) +
+        '"><code>' +
+        String(n + 1).padStart(2, '0') +
+        '</code><span><strong dir="auto">' +
+        esc(label(a)) +
+        '</strong><small>' +
+        actors[a.actor].name +
+        ' · ' +
+        (mismatch ? t('diff') : e.ephemeral ? t('private') : e.type) +
+        '</small></span>' +
+        icon(
+          mismatch || e.ephemeral ? 'stop' : 'ok',
+          16,
+          mismatch ? 'failed' : e.ephemeral ? 'denied' : ''
+        ) +
+        '</button>'
+      );
+    })
+    .join('');
+  if (scroll) $('events').scrollTop = $('events').scrollHeight;
+  inspect();
+  document
+    .querySelectorAll('main button,main input,#lang')
+    .forEach((el) => (el.disabled = running));
+}
+function inspect() {
+  const { action, expect } = steps[select];
+  payload = JSON.stringify(
+    {
+      user: actors[action.actor].name,
+      role: actors[action.actor].role,
+      event: action.kind,
+      ...(action.value ? { value: action.value } : {}),
+      response: expect,
+      ...(results[select]?.pass === false ? { recorded: results[select].expected } : {})
+    },
+    null,
+    2
+  );
+  $('payload').innerHTML = payload
+    .split(/("(?:[^"\\]|\\.)*")/g)
+    .map((s, i, arr) =>
+      i % 2
+        ? '<span class="' +
+          (arr[i + 1]?.startsWith(':') ? 'key' : 'val') +
+          '">' +
+          esc(s) +
+          '</span>'
+        : esc(s)
+    )
+    .join('');
+  $('payload').scrollTop = 0;
+}
+function status(msg = '', fail = false) {
+  $('result').textContent = msg;
+  $('result').classList.toggle('fail', fail);
+}
+async function send(kind, value = '') {
+  if (running) return;
+  try {
+    const step = await session.send(kind, who, value);
+    imported = null;
+    steps.push(step);
+    select = steps.length - 1;
+    results = [];
+    status();
+    $('input').value = '';
+    draw();
+    $('subject')?.elements.value.focus();
+  } catch (err) {
+    toast(steps.length >= limit ? t('full') : err.message);
+  }
+}
+const replaceOK = () => steps.length < 2 || confirm(t('wipe'));
+function start(s) {
+  if (running || !replaceOK()) return;
+  imported = null;
+  scene = s;
+  who = 0;
+  session = createSession(scene);
+  steps = [];
+  const [kind, , v] = first[s];
+  send(kind, v);
+}
+async function play(data) {
+  if (running) return;
+  try {
+    validateReel(data);
+    running = true;
+    draw(false);
+    results = await replay(data);
+    scene = data.scenario;
+    session = createSession(scene);
+    steps = [];
+    $('input').value = '';
+    for (const { action: a } of data.steps) {
+      who = a.actor;
+      steps.push(await session.send(a.kind, who, a.value));
+      select = steps.length - 1;
+      status('▶ ' + steps.length + ' / ' + results.length);
+      draw();
+      await new Promise((resolve) => setTimeout(resolve, 350));
+    }
+    const matched = results.filter((r) => r.pass).length;
+    status(matched + ' / ' + results.length + ' ' + t('match'), matched < results.length);
+    const fail = results.findIndex((r) => !r.pass);
+    if (fail !== -1) select = fail;
+  } catch (err) {
+    toast(err.message);
+  } finally {
+    running = false;
+    draw();
+  }
+}
+function command(text) {
+  const v = text.trim().toLowerCase();
+  if (scene === 'support' && v === '/ticket') return send('ticket');
+  if (scene === 'moderation' && /^\/purge +\d+$/.test(v)) return send('purge', v.split(/ +/)[1]);
+  if (scene === 'welcome' && ['/join', '/leave'].includes(v)) return send(v.slice(1));
+  toast(t('bad'));
+}
+$('composer').onsubmit = (e) => {
+  e.preventDefault();
+  command($('input').value);
+};
+$('actors').onclick = (e) => {
+  const btn = e.target.closest('[data-user]');
+  if (btn && !running) {
+    who = +btn.dataset.user;
+    draw(false);
+  }
+};
+$('scenarios').onclick = (e) => {
+  const s = e.target.closest('button')?.dataset.s;
+  if (s && scene !== s) start(s);
+};
+$('feed').onclick = (e) => {
+  const k = e.target.closest('[data-do]')?.dataset.do;
+  if (k) send(k);
+};
+$('quick').onclick = (e) => {
+  if (e.target.dataset.command) command(e.target.dataset.command);
+};
+$('events').onclick = (e) => {
+  const btn = e.target.closest('button');
+  if (!btn || running) return;
+  select = +btn.dataset.step;
+  inspect();
+  $('events')
+    .querySelectorAll('button')
+    .forEach((b) => b.setAttribute('aria-current', String(b === btn)));
+};
+$('reset').onclick = () => start(scene);
+$('lang').onclick = () => {
+  ar = !ar;
+  draw(false);
+};
+$('play').onclick = () => play(imported ?? session.snapshot());
+$('save').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(imported ?? session.snapshot(), null, 2) + '\n'], {
+      type: 'application/json'
+    })
+  );
+  a.download = 'guildreel-' + scene + '.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+};
+$('import').onclick = () => $('picker').click();
+$('picker').onchange = async (e) => {
+  const file = e.target.files[0];
+  e.target.value = '';
+  if (!file || running) return;
+  try {
+    if (file.size > 262144) throw Error('Max 256 KiB');
+    const data = validateReel(JSON.parse(await file.text()));
+    if (replaceOK()) {
+      imported = data;
+      await play(data);
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+};
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(payload);
+    toast(t('copied'));
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents($('payload'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    toast('Ctrl / Cmd + C');
+  }
+};
+$('guide').onclick = () => {
+  $('info').innerHTML =
+    '<h2>' +
+    t('help') +
+    '</h2>' +
+    (ar
+      ? '<p>اختر سيناريو واضغط أزرار البوت أو أدخل أحد الأوامر المقترحة. بدّل الحساب لمقارنة الصلاحيات. الردود التجريبية بالإنجليزية، وسجل المحاكاة يعرض الردود الخاصة أيضا.</p><p>اختر حدثا لعرض تفاصيله. زر إعادة التشغيل يقارن النتائج بالردود المسجلة. صدّر الملف قبل التحديث لحفظ الخطوات، حتى 100 خطوة. لا تكتب بيانات خاصة.</p><p>يشغّل المتصفح السيناريوهات المرفقة فقط. لا توجد اتصالات بديسكورد. لاختبار دالتك شغّل الأمر في مجلد المشروع بعد نقل التسجيل إليه.</p>'
+      : '<p>Choose a scenario, click a bot button or enter a suggested command. Switch actors to compare permissions. This observer view includes private replies.</p><p>Click an event to inspect it. Replay checks responses against the recording. Export before reloading to save up to 100 steps. Keep private data out of recordings.</p><p>Studio runs the included simulations offline. To test your own handler, put the exported reel in the project folder and run this from Node.js.</p>') +
+    '<code dir="ltr">node bin/guildreel.js guildreel-' +
+    scene +
+    '.json examples/handler.mjs</code><p><small>GuildReel v0.1.0 · Independent project by h7jb · Not affiliated with Discord</small></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/h7jb/GuildReel">GitHub ↗</a> &nbsp; <a target="_blank" rel="noopener noreferrer" href="https://discord.gg/wx2evxe9bg">Discord ↗</a>';
+  $('dialog').showModal();
+};
+start('support');
+</script>
+</body>
+</html>

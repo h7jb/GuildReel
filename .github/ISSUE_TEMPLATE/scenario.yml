@@ -1,0 +1,17 @@
+name: Suggest a scenario
+description: Propose a workflow or new mock interaction.
+title: "[Scenario] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What bot behavior would you like to test?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Which actions and responses would demonstrate it?
+      placeholder: A member clicks a role button twice. The second click removes the role.
+    validations:
+      required: true

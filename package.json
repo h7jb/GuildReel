@@ -1,0 +1,17 @@
+{
+  "name": "@h7jb/guildreel",
+  "version": "0.1.0",
+  "description": "Record and replay Discord bot interactions locally. Switch roles and catch broken workflows without a token.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "exports": "./src/engine.js",
+  "bin": { "guildreel": "./bin/guildreel.js" },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test",
+    "demo": "node bin/guildreel.js examples/support.json"
+  },
+  "keywords": ["discord", "discord.js", "simulator", "bot-testing", "mock", "offline", "replay"]
+}

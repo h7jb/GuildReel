@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "scenario": "welcome",
+  "steps": [
+    {
+      "action": {
+        "kind": "join",
+        "actor": 0,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Welcome, Mina! Verify to unlock the member channels.",
+        "ephemeral": false,
+        "buttons": [
+          "verify"
+        ]
+      }
+    },
+    {
+      "action": {
+        "kind": "verify",
+        "actor": 0,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Mina is verified. Member channels unlocked.",
+        "ephemeral": false,
+        "buttons": []
+      }
+    },
+    {
+      "action": {
+        "kind": "leave",
+        "actor": 0,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Mina left the server.",
+        "ephemeral": false,
+        "buttons": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "scenario": "support",
+  "steps": [
+    {
+      "action": {
+        "kind": "ticket",
+        "actor": 0,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Need a hand? Open a private ticket and tell the team what happened.",
+        "ephemeral": false,
+        "buttons": [
+          "open"
+        ]
+      }
+    },
+    {
+      "action": {
+        "kind": "open",
+        "actor": 0,
+        "value": ""
+      },
+      "expect": {
+        "type": "modal",
+        "content": "What do you need help with?",
+        "ephemeral": false,
+        "buttons": []
+      }
+    },
+    {
+      "action": {
+        "kind": "submit",
+        "actor": 0,
+        "value": "Payment receipt"
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Ticket opened • Payment receipt",
+        "ephemeral": false,
+        "buttons": [
+          "close"
+        ]
+      }
+    },
+    {
+      "action": {
+        "kind": "close",
+        "actor": 1,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Only the ticket owner or a moderator can close this ticket.",
+        "ephemeral": true,
+        "buttons": []
+      }
+    },
+    {
+      "action": {
+        "kind": "close",
+        "actor": 2,
+        "value": ""
+      },
+      "expect": {
+        "type": "reply",
+        "content": "Ticket closed by Sam.",
+        "ephemeral": false,
+        "buttons": []
+      }
+    }
+  ]
+}

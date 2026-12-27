@@ -1,0 +1,21 @@
+name: Unexpected behavior
+description: Report a simulation or replay mismatch.
+title: "[Bug] "
+body:
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the scenario, actor and actions. Use fictional values and remove tokens or personal data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected and actual results
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Browser or Node.js version and OS
