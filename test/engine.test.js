@@ -98,3 +98,19 @@ test('runner works without an install', () => {
   assert.equal(run.status, 0);
   assert.match(run.stdout, /5\/5 matched/);
 });
+
+test('a full recording rejects the next step without changing history', async () => {
+  const session = createSession('support');
+  for (let index = 0; index < limit; index++) await session.send('ticket');
+  const before = session.snapshot();
+  await assert.rejects(session.send('ticket'), /Reel full/);
+  assert.deepEqual(session.snapshot(), before);
+});
+
+test('one command at a time preserves replay order', async () => {
+  const session = createSession('support');
+  const first = session.send('ticket');
+  await assert.rejects(session.send('open'), /previous interaction/);
+  await first;
+  assert.equal(session.snapshot().steps.length, 1);
+});

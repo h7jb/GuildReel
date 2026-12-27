@@ -1,0 +1,50 @@
+name: Release Studio
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: node --test
+      - run: node scripts/build.js
+      - run: git diff --exit-code -- docs/index.html
+  publish:
+    needs: check
+    if: github.ref_type == 'tag' || github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare the standalone page
+        run: |
+          cp docs/index.html GuildReel.html
+          sha256sum GuildReel.html > SHA256SUMS
+      - name: Publish the checked version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="v$(jq -r .version package.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "$tag" ]]; then
+            echo "Tag must match package.json"
+            exit 1
+          fi
+          gh release create "$tag" GuildReel.html SHA256SUMS --target "$GITHUB_SHA" --title "GuildReel $tag" --generate-notes --notes "Download GuildReel.html and open it locally in your browser. No installation or Discord token is required."
