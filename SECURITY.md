@@ -1,6 +1,6 @@
 # Security policy
 
-The latest release and current main branch are supported. Please report suspected issues privately to the maintainer, h7jb. Use GitHub's **Report a vulnerability** option if available. Otherwise request a private channel in the [community server](https://discord.gg/wx2evxe9bg) without publishing details. Include a minimal example using synthetic data.
+The latest release and current main branch are supported. Please report suspected issues privately to the maintainer, h7jb. Use GitHub's **Report a vulnerability** option if available. Otherwise request a private channel in the [community server](https://discord.gg/m7MMCe62QM) without publishing details. Include a minimal example using synthetic data.
 
 ## Trust boundaries
 

@@ -4,4 +4,4 @@ Treat new contributors with patience. Review ideas and code on their merits, sha
 
 Harassment, threats, discrimination, personal attacks, spam and publication of private information are unacceptable in project spaces.
 
-Report incidents privately to h7jb via the [community server](https://discord.gg/wx2evxe9bg). Request a confidential conversation before sharing details. Maintainers may remove harmful content, warn participants or restrict access according to severity. Retaliation against reporters is unacceptable.
+Report incidents privately to h7jb via the [community server](https://discord.gg/m7MMCe62QM). Request a confidential conversation before sharing details. Maintainers may remove harmful content, warn participants or restrict access according to severity. Retaliation against reporters is unacceptable.

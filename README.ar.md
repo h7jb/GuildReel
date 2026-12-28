@@ -1,19 +1,67 @@
-[English](README.md) · [تجربة البوت الجاهز](https://h7jb.github.io/GuildReel/) · [تحميل التطبيق](https://github.com/h7jb/GuildReel/archive/refs/heads/main.zip) · [سيرفر المجتمع](https://discord.gg/wx2evxe9bg)
+<div align="center">
+  <a href="https://h7jb.github.io/GuildReel/"><img src="assets/cover.svg" width="100%" alt="GuildReel · اختبر بوتك محليًا. تظهر تذكرة مينا لها وللمشرف سام فقط."></a>
+  <p>
+    <a href="https://h7jb.github.io/GuildReel/"><strong>جرّب الآن</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/h7jb/GuildReel/releases/latest"><strong>تحميل المشروع</strong></a> &nbsp; · &nbsp;
+    <a href="docs/compatibility.md">دليل المكتبات</a> &nbsp; · &nbsp;
+    <a href="https://discord.gg/m7MMCe62QM">سيرفر المجتمع</a> &nbsp; · &nbsp;
+    <a href="README.md" lang="en">English</a>
+  </p>
+  <p>
+    <a href="https://github.com/h7jb/GuildReel/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/h7jb/GuildReel?label=release&amp;color=2685ee"></a>
+    <a href="#التشغيل-المحلي"><img alt="Node.js 18.18 or later" src="https://img.shields.io/badge/Node.js-18.18%2B-247858"></a>
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-56728c"></a>
+    <a href="https://discord.gg/m7MMCe62QM"><img alt="Join the GuildReel server" src="https://img.shields.io/badge/Discord-Join%20GuildReel-4365aa"></a>
+  </p>
+</div>
 
 # GuildReel
 
-شغّل بوتك على جهازك داخل سيرفر ديسكورد افتراضي. جرّب فتح تذكرة، بدّل العضو، وتأكد من يقدر يشوف الروم. ما تحتاج تفتح ديسكورد أو تستخدم توكن حقيقي.
+اختبر بوت ديسكورد المكتوب بلغة JavaScript أو Python داخل **سيرفر افتراضي على جهازك**. شغّل البوت، وافتح تذكرة، وبدّل بين الأعضاء للتأكد من صلاحياتهم. يوفّر المشغّل توكنًا تجريبيًا ويحاكي الطلبات والأحداث المدعومة محليًا.
 
-![السيرفر الافتراضي ولوحة الدعم والأعضاء](assets/studio.png)
+| هدفك | من أين تبدأ؟ |
+| --- | --- |
+| تجربة البوت الجاهز دون تثبيت | [افتح المحاكي](https://h7jb.github.io/GuildReel/) واختر **العربية** |
+| تشغيل مشروعك ومكتباته | [التشغيل المحلي](#التشغيل-المحلي) |
+| اكتشاف تغيّر ردود البوت بعد تعديل الكود | [سجّل سيناريو في Reels](https://h7jb.github.io/GuildReel/reels.html) ثم أعد تشغيله |
 
-## تشغيل بوتك على ويندوز
+## جرّب صلاحيات التذاكر
 
-1. ثبّت [Node.js 24](https://nodejs.org/) وحمّل [ملف المشروع](https://github.com/h7jb/GuildReel/archive/refs/heads/main.zip). فك الضغط بالكامل.
-2. افتح **Start-GuildReel.cmd** واترك النافذة مفتوحة. أول تشغيل يحتاج إنترنت لتنزيل مكتبة التطبيق. إذا ما فتح المتصفح، افتح الرابط المحلي المطبوع في النافذة بنفسك واحتفظ فيه لنفسك.
-3. جهّز نسخة اختبار من مشروع بوتك واحذف التوكنات ومفاتيح الخدمات وملفات الأسرار منها. تأكد أن مكتباته مثبتة داخل المشروع. البوت يشتغل بصلاحيات حسابك على الجهاز، فلا تشغّل مشروع غير موثوق.
-4. اضغط **العربية** ثم **تشغيل بوتي ← اختيار** واختر مجلد البوت. تقدر تلصق المسار الكامل وتحدد ملف التشغيل مثل `src/index.js` أو `bot.py`.
-5. افتح إعدادات السيرفر وحدد الاسم وعدد الأعضاء من 1 إلى 1000 واسم البوت. تقدر تحدد معرّفات السيرفر والبوت إذا كودك يستخدمها. وافق على تشغيل الكود الموثوق واضغط **تشغيل البوت**.
-6. بعد ما يتصل، اكتب أمر يدعمه بوتك. اضغط على عضو للتبديل إليه أو تغيير رتبه. بعد تعديل الكود في VS Code، اضغط **إعادة تشغيل**. تظل الرومات والرتب والأعضاء والحظر، وتنمسح الرسائل والجلسات. عند إغلاق البرنامج تضيع الحالة المؤقتة.
+1. افتح [المحاكي](https://h7jb.github.io/GuildReel/) بحساب **Mina**. اختر **مركز الدعم** ثم **فتح تذكرة**.
+2. افتح رابط `#ticket-mina` واضغط على حسابك أسفل قائمة القنوات. بدّل إلى **Leo** وتأكد أن القناة اختفت.
+3. بدّل إلى المشرف **Sam**. أغلق التذكرة وراجع سجلّها في `#ticket-logs`.
+
+<details>
+<summary>شاهد تسجيل سيناريو التذاكر في Reels</summary>
+
+[![تفتح مينا التذكرة، ويُمنع ليو من إغلاقها، ثم يغلقها سام](assets/replay.gif)](https://h7jb.github.io/GuildReel/reels.html)
+
+</details>
+
+## التشغيل المحلي
+
+> [!WARNING]
+> شغّل نسخة اختبار موثوقة بعد حذف التوكنات والبيانات الخاصة. يعمل الكود بصلاحيات حسابك على الجهاز، وقد يتمكن من الوصول إلى الشبكة. احتفظ برابط الجلسة المحلية لنفسك. [تعليمات الأمان](SECURITY.md)
+
+### على ويندوز
+
+ثبّت [Node.js 24](https://nodejs.org/)، وحمّل [GuildReel.zip](https://github.com/h7jb/GuildReel/releases/latest/download/GuildReel.zip) وفك الضغط بالكامل. افتح `Start-GuildReel.cmd` واترك النافذة مفتوحة. يحتاج التشغيل الأول اتصالًا بالإنترنت لتثبيت المكتبات. إذا لم يُفتح المتصفح، استخدم الرابط المحلي المطبوع في النافذة.
+
+### من الطرفية
+
+```sh
+git clone https://github.com/h7jb/GuildReel.git
+cd GuildReel
+npm ci --ignore-scripts
+npm start
+```
+
+### لتشغيل بوتك
+
+1. ثبّت مكتبات البوت داخل مجلده. اختر **تشغيل بوتي** وحدّد المجلد، أو الصق مساره الكامل. عند الحاجة حدّد ملف التشغيل مثل `src/index.js` أو `bot.py`.
+2. أدخل اسم السيرفر وعدد الأعضاء من ١ إلى ١٠٠٠ واسم البوت. يمكنك تخصيص المعرّفات عند الحاجة. أكّد ثقتك بالمشروع ثم اضغط **تشغيل البوت**.
+3. انتظر ظهور حالة **متصل** وجرّب أمرًا يدعمه بوتك. راجع السجل إذا تعذّر التشغيل.
+4. بعد تعديل الكود اضغط **إعادة تشغيل**. تبقى القنوات والرتب والأعضاء والحظر، وتُمسح الرسائل والجلسات. عند إغلاق البرنامج تنتهي المحاكاة.
 
 ## تخصيص السيرفر
 
@@ -31,7 +79,7 @@
 - في وضع التجربة اختر **مركز الدعم** لإنشاء قناة طلبات ورتبة `Support Team` وسجل تذاكر خاص. أعطِ الرتبة لعضو واختبر الوصول للتذكرة من حسابه.
 - المحاكي أداة اختبار محلية يتاح فيها للمشغّل تبديل العضو. محادثات الأعضاء الافتراضيين لا تُرسل إلى واجهة البوت. لا تستخدم بيانات أو محادثات حقيقية.
 
-## تجربة جاهزة
+## تشغيل مثال JavaScript
 
 من داخل مجلد GuildReel افتح PowerShell وشغّل الأمر التالي لتجهيز مثال JavaScript.
 
@@ -47,6 +95,16 @@ npm.cmd ci --prefix samples/discordjs --ignore-scripts
 
 [مثال Python وتعليمات تثبيت المكتبات](docs/compatibility.md#python-setup) · [تسجيل السيناريوهات الجاهزة](https://h7jb.github.io/GuildReel/reels.html)
 
+## إعادة تشغيل اختبار
+
+صدّر سيناريو من [Reels](https://h7jb.github.io/GuildReel/reels.html) أو جرّب المثال المرفق من جذر المشروع.
+
+```sh
+node bin/guildreel.js examples/support.json examples/handler.mjs
+```
+
+تعني النتيجة `5/5 matched` أن الردود الخمسة طابقت التوقعات. عند الاختلاف ينتهي الأمر برمز `1` لتتمكن من استخدامه في الاختبارات الآلية. [دليل كتابة معالج للسيناريوهات](docs/handlers.md)
+
 ## حدود الدعم
 
 موقع GitHub Pages يشغّل بوت التجربة المدمج فقط. تشغيل مجلد بوتك يحتاج التطبيق المحلي. اختبرنا أوامر ورسائل وتذاكر مع discord.js وdiscord.py، واختبرنا الرد وإنشاء الرومات والحظر مع Pycord وNextcord وDisnake. يختلف الدعم حسب الميزات التي يستخدمها بوتك.
@@ -54,3 +112,11 @@ npm.cmd ci --prefix samples/discordjs --ignore-scripts
 يحتاج المشغّل Node.js 18.18 أو أحدث، وقد تحتاج مكتبات بوتك إصدارًا أحدث. شغّلنا اختبارات اتصال وردود على إصدارات من discord.js 11 و12 و13 و14 ونسخة تطويرية من 15 وعلى Eris وOceanic.js. اختبارات التذاكر والنماذج الأوسع تخص أمثلة محددة. إذا ظهرت رسالة `Expected discord.js 14.x` بعد التحديث، أغلق نافذة المشغّل القديم ثم افتح **Start-GuildReel.cmd** من هذه النسخة.
 
 المحاكاة جزئية لسيرفر واحد. ما فيها نقل صوت فعلي أو دعم كامل للخدمات الخارجية وكل الصلاحيات والأحداث. [تفاصيل الإصدارات والحدود](docs/compatibility.md) · [الأمان](SECURITY.md) · [ترخيص MIT](LICENSE)
+
+## المصدر والمجتمع
+
+أنشأ المشروع [h7jb](https://github.com/h7jb). تجد الكود في [المستودع الأصلي](https://github.com/h7jb/GuildReel) والدعم في [سيرفر GuildReel](https://discord.gg/m7MMCe62QM).
+
+[أول نسخة منشورة](https://github.com/h7jb/GuildReel/commit/853d792fec3914c9d651045a6dfe0c4e1e4cc00a) · [بيانات الاستشهاد](CITATION.cff) · [الإصدارات](https://github.com/h7jb/GuildReel/releases) · [المساهمة](CONTRIBUTING.md) · [الإبلاغ عن مشكلة](https://github.com/h7jb/GuildReel/issues/new?template=bug.yml) · [اقتراح سيناريو](https://github.com/h7jb/GuildReel/issues/new?template=scenario.yml)
+
+© 2026 ‏h7jb والمساهمون في GuildReel. يخضع الكود [لترخيص MIT](LICENSE). المشروع مستقل ولا يتبع لشركة Discord أو يحمل اعتمادًا منها.

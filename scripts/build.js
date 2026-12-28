@@ -1,6 +1,10 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const load = (path) => readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const inline = load('src/engine.js').replace(/^export /gm, '') + '\n' + load('studio/app.js');
+const { version } = JSON.parse(load('package.json'));
+const inline =
+  load('src/engine.js').replace(/^export /gm, '') +
+  '\n' +
+  load('studio/app.js').replace('/*VERSION*/', version);
 const page = load('studio/index.html')
   .replace('/*STYLE*/', () => load('studio/style.css'))
   .replace('/*SCRIPT*/', () => "'use strict';\n" + inline);

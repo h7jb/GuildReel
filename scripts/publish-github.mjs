@@ -9,7 +9,7 @@ import { pathToFileURL } from 'node:url';
 const repo = 'h7jb/GuildReel';
 const home = 'https://h7jb.github.io/GuildReel/';
 const description =
-  'Test Discord bots locally in a virtual server with members, channels, roles, private tickets and moderation.';
+  'Test Discord bots locally with JavaScript or Python. Switch virtual members, check private tickets and permissions, and replay scenarios without a real bot token.';
 const topics = [
   'discord',
   'discord-bot',
@@ -25,7 +25,10 @@ const topics = [
   'javascript',
   'python',
   'nodejs',
-  'testing'
+  'testing',
+  'integration-testing',
+  'discord-bot-development',
+  'test-automation'
 ];
 const repoUrl = 'https://github.com/' + repo;
 
@@ -59,7 +62,7 @@ export function publish(tag, run = cli, log = console.log) {
   if (new Set([...metadata.topics, ...topics]).size > 20)
     throw Error('Too many combined topics. Existing topics were kept.');
   if (tag) {
-    if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw Error('Expected a release tag such as v0.2.0.');
+    if (!/^v\d+\.\d+\.\d+$/.test(tag)) throw Error('Expected a release tag such as v0.3.0.');
     const { sha } = read('/commits/main');
     if (!/^[a-f0-9]{40}$/.test(sha)) throw Error('Could not identify the main commit.');
     const pkg = JSON.parse(raw('package.json', sha).toString());
@@ -98,7 +101,7 @@ export function publish(tag, run = cli, log = console.log) {
         });
         const notes = [
           'Run one trusted Discord bot on your computer and test commands as different virtual members.',
-          '**Windows** — Extract GuildReel.zip, install Node.js 22 or newer and open Start-GuildReel.cmd. Use a clean bot copy without real credentials.',
+          '**Windows** — Extract GuildReel.zip, install Node.js 24 and open Start-GuildReel.cmd. Use a trusted bot copy without real credentials.',
           '**Browser** — GuildReel.html runs the built-in demo. [Try it online](' + home + ').',
           'SDK support is partial. See [tested features](' +
             repoUrl +
@@ -166,7 +169,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const arg = process.argv[2];
     if (arg !== '--metadata-only' && !/^v\d+\.\d+\.\d+$/.test(arg || '')) {
-      throw Error('Owner usage: node scripts/publish-github.mjs v0.2.0 or --metadata-only');
+      throw Error('Owner usage: node scripts/publish-github.mjs v0.3.0 or --metadata-only');
     }
     cli(['--version']);
     try {

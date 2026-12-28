@@ -1,7 +1,14 @@
 {
   "name": "@h7jb/guildreel",
-  "version": "0.2.0",
-  "description": "Run local discord.js and discord.py bots in a virtual Discord server. Test commands, roles, tickets and moderation.",
+  "version": "0.3.0",
+  "description": "Test Discord bots locally in a virtual server. Check commands, roles and private tickets with JavaScript or Python.",
+  "author": "h7jb (https://github.com/h7jb)",
+  "homepage": "https://h7jb.github.io/GuildReel/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/h7jb/GuildReel.git"
+  },
+  "bugs": "https://github.com/h7jb/GuildReel/issues",
   "type": "module",
   "private": true,
   "license": "MIT",

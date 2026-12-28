@@ -1,23 +1,46 @@
 <div align="center">
-  <img src="assets/logo.svg" width="76" height="76" alt="GuildReel">
-  <h1>GuildReel</h1>
-  <p><strong>Run your Discord bot in a virtual server on your computer.</strong></p>
+  <a href="https://h7jb.github.io/GuildReel/"><img src="assets/cover.svg" width="100%" alt="GuildReel · Test Discord bots locally. Only Mina and moderator Sam can see Mina’s ticket."></a>
   <p>
-    <a href="https://github.com/h7jb/GuildReel/actions/workflows/ci.yml"><img src="https://github.com/h7jb/GuildReel/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-2997df"></a>
-    <img alt="Node 18.18 or later" src="https://img.shields.io/badge/Node.js-18.18%2B-2c9266">
-    <a href="https://discord.gg/wx2evxe9bg"><img alt="Join our Discord" src="https://img.shields.io/badge/Discord-Community-2878bb"></a>
+    <a href="https://h7jb.github.io/GuildReel/"><strong>Open the demo</strong></a> &nbsp; · &nbsp;
+    <a href="https://github.com/h7jb/GuildReel/releases/latest"><strong>Download</strong></a> &nbsp; · &nbsp;
+    <a href="docs/compatibility.md">SDK guide</a> &nbsp; · &nbsp;
+    <a href="https://discord.gg/m7MMCe62QM">Community</a> &nbsp; · &nbsp;
+    <a href="README.ar.md" lang="ar">العربية</a>
   </p>
-  <p><a href="https://h7jb.github.io/GuildReel/"><b>Try the demo</b></a> · <a href="https://github.com/h7jb/GuildReel/archive/refs/heads/main.zip"><b>Download the runner</b></a> · <a href="README.ar.md">العربية</a> · <a href="docs/compatibility.md">SDK support</a> · <a href="https://discord.gg/wx2evxe9bg">Community</a></p>
+  <p>
+    <a href="https://github.com/h7jb/GuildReel/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/h7jb/GuildReel?label=release&amp;color=2685ee"></a>
+    <a href="#quick-start"><img alt="Node.js 18.18 or later" src="https://img.shields.io/badge/Node.js-18.18%2B-247858"></a>
+    <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-56728c"></a>
+    <a href="https://discord.gg/m7MMCe62QM"><img alt="Join the GuildReel server" src="https://img.shields.io/badge/Discord-Join%20GuildReel-4365aa"></a>
+  </p>
 </div>
 
-Can Leo see Mina’s private ticket? Start a bot, open a ticket, then switch members to find out. GuildReel runs your code in a local process and routes supported SDK requests to a simulated REST API and WebSocket Gateway. No Discord client, real server, or Discord token is needed.
+# GuildReel
 
-[![GuildReel with a test server, member switcher and support ticket panel](assets/studio.png)](https://h7jb.github.io/GuildReel/)
+Run a JavaScript or Python Discord bot against a **local virtual server**. Switch members and check who can see a private channel. GuildReel supplies a test token and simulates supported REST requests and Gateway events on your computer.
+
+| I want to… | Start here |
+| --- | --- |
+| Try a bot without installing anything | [Browser demo](https://h7jb.github.io/GuildReel/) with a built-in ticket bot |
+| Run my own bot | [Local runner](#quick-start) with your installed SDK |
+| Catch a regression in CI | [Reels](#replay-a-test-in-ci) with JSON fixtures and a compatible handler |
+
+## Try a private ticket
+
+1. Open the [demo](https://h7jb.github.io/GuildReel/) as **Mina**. Choose **Support Center** and click **Open ticket**.
+2. Follow the link to `#ticket-mina`. Click your account at the bottom of the sidebar and switch to **Leo**. The channel should disappear.
+3. Switch to **Sam**, the moderator. Open the ticket, close it and check `#ticket-logs`.
+
+<details>
+<summary>Watch the recorded ticket scenario in Reels</summary>
+
+[![Mina opens a ticket, Leo is denied access and Sam closes it](assets/replay.gif)](https://h7jb.github.io/GuildReel/reels.html)
+
+</details>
 
 ## Quick start
 
-**Windows** — Install [Node.js 24 LTS](https://nodejs.org/), [download the ZIP](https://github.com/h7jb/GuildReel/archive/refs/heads/main.zip), extract it, and open **Start-GuildReel.cmd**. The first run installs the runner dependency. Keep the terminal open while you test.
+**Windows** — Install [Node.js 24](https://nodejs.org/), [download the ZIP](https://github.com/h7jb/GuildReel/releases/latest/download/GuildReel.zip), extract it, and open **Start-GuildReel.cmd**. The first run installs the runner dependency. Keep the terminal open while you test.
 
 **From a terminal** — The runner needs Node.js 18.18 or newer. Use an active LTS release that satisfies your bot's dependencies.
 
@@ -28,6 +51,8 @@ npm ci --ignore-scripts
 npm start
 ```
 
+### Run your bot
+
 1. Click **Run my bot → Browse**. Choose a trusted project folder with its dependencies already installed. You can also paste an absolute path.
 2. If needed, enter a relative entry file such as `src/index.js` or `bot.py`. Open **Server settings** to change the name, member count, bot name and IDs.
 3. Confirm the project is trusted and click **Start bot**. Wait for **Online** and check your bot’s startup log in **Console**.
@@ -36,7 +61,7 @@ npm start
 > [!IMPORTANT]
 > Run a trusted test copy with production tokens, secrets and private data removed. Bot code has your local file permissions. Connection guards are best effort. Never share the local session URL. Read the [security notes](SECURITY.md).
 
-## Try a real sample
+### Run a sample bot
 
 Run these commands from the GuildReel directory. Keep the SDK installed inside the sample’s folder.
 
@@ -47,35 +72,18 @@ Run these commands from the GuildReel directory. Keep the SDK installed inside t
 
 With the JavaScript sample, try `!ping`, `!create`, `!role` and `/form`. Run `/ticket`, press **Open ticket**, and visit **#ticket-mina**. Switch to Leo to check the channel is hidden. As Sam, send `!ban @Leo`. Open **Moderation** to undo the ban and bring Leo back.
 
-## Customize the server
+## What you can test
 
-- Use the gear by your avatar to choose Dark (default), Ash, Onyx, Light or Sync. Preview 23 gradient palettes or make a custom three-color theme. Adjust navigation density, message layout and font size, or drag the divider beside the channels.
-- Select a member or message author to view their profile. Use **+** to toggle roles immediately. Right-click a member for moderation tools. **Roles** manages colors, display groups, ordering, permissions and membership.
-- Right-click a channel to set its topic, slowmode or per-role access. Change the acting member to check visibility. Operator controls simulate server administration even while you act as a regular member.
-- Use **+** in chat to send a file in the local runner. The JavaScript sample also accepts `!file`. The **Audit Log** in the server menu records recent changes.
-
-## Messaging and notifications
-
-- Open **Direct Messages** from the rail. The Friends list represents simulated members. Select one to chat or use **New Group DM** for up to nine other members. Choose the app alone to message the bot. Switch members from the account bar to check delivery.
-- Use the channel bell for delivery rules and timed mutes. The server menu has category and channel overrides and role mention controls. Open **Inbox** for unread messages, mentions and bookmarks. Notifications are in-app. Drafts, read positions, bookmarks and notification rules are per member and reset with the browser session or virtual server.
-- Use **+ → Create Embed** to preview and post as the virtual app in a writable channel or bot DM. The editor accepts local images up to 300 KiB each. External links require confirmation.
-- In demo mode, choose **Support Center** to create a request channel, private ticket log and a **Support Team** role. Assign it to a member to test staff access.
-- This is a single-operator simulation. Member conversations are excluded from the bot's Gateway and REST interface. The operator can switch to any member, so use fictional data.
-
-## Which version should I use?
-
-| Mode | What you can do |
+| Area | Try this |
 | --- | --- |
-| [Browser demo](https://h7jb.github.io/GuildReel/) | Test the included ticket bot, try `/ping` and `/ban @Leo`, create channels and switch members. Project execution requires the local runner. |
-| [Local runner](#quick-start) | Launch one trusted project in a virtual guild with 1–1,000 simulated people plus the bot. Test messages, commands, roles, channel changes, moderation, buttons, basic forms and private responses. |
-| [Reels](https://h7jb.github.io/GuildReel/reels.html) | Record and replay the three built-in scenarios, export JSON and compare a compatible [handler](docs/handlers.md) in CI. |
+| Permissions | Assign the **Support Team** role from a member's profile in the demo and check access to a private ticket and its log. |
+| Interactions | Exercise slash commands, buttons, select menus, modals, deferred replies and private responses. |
+| Messages | Reply, react, pin, edit and search. Use **+ → Create Embed** for a preview with fields and local images. |
+| Direct messages | Switch between virtual members to test individual and group chats. Select the app alone to test bot DMs. |
+| Notifications | Test timed mutes and overrides per server, category or channel. Open **Inbox** for mentions, unread messages and bookmarks. |
+| Appearance | Switch between English and Arabic. Adjust font size, density and theme, or create a three-color gradient. |
 
-<details>
-<summary>Watch a ticket change hands in the demo</summary>
-
-![Mina opens a private ticket, Leo loses access and Sam answers and closes it](assets/replay.gif)
-
-</details>
+GuildReel simulates one server with up to 1,000 virtual members plus the bot. One operator can switch to any member. Member-only conversations stay outside the bot's simulated API. Use fictional data throughout.
 
 ## Compatibility
 
@@ -89,16 +97,24 @@ With the JavaScript sample, try `!ping`, `!create`, `!role` and `/form`. Run `/t
 
 Support is partial. Voice state changes are simulated without audio. External services, complete permission and intent checks, multiple guilds and full Discord API coverage are outside this release. See [configuration and known limits](docs/compatibility.md) before using a production-sized project.
 
-## Development
+## Replay a test in CI
+
+[Reels](https://h7jb.github.io/GuildReel/reels.html) records scripted support, moderation and welcome scenarios. Export a fixture, then compare its expected responses with a [handler](docs/handlers.md).
 
 ```sh
-npm test
-npm run build
-npm run demo
+node bin/guildreel.js examples/support.json examples/handler.mjs
 ```
 
-With both main sample environments installed, `npm run test:bots` launches their actual SDK clients, sends events and checks server state. For a small regression test, run `node bin/guildreel.js examples/support.json examples/handler.mjs` and look for `5/5 matched`.
+The included fixture reports `5/5 matched`. A mismatch exits with code `1`. Reels runs separately from the local bot process.
 
-[Contributing](CONTRIBUTING.md) · [Report a mismatch](https://github.com/h7jb/GuildReel/issues/new?template=bug.yml) · [Security](SECURITY.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md) · [MIT license](LICENSE)
+## Contribute
 
-An independent project by [h7jb](https://github.com/h7jb). GuildReel is not affiliated with or endorsed by Discord.
+Run `npm run build` after editing the web sources, then `npm test`. With both main sample environments installed, `npm run test:bots` checks the SDK clients against the local server.
+
+[Contribution guide](CONTRIBUTING.md) · [Report a bug](https://github.com/h7jb/GuildReel/issues/new?template=bug.yml) · [Suggest a scenario](https://github.com/h7jb/GuildReel/issues/new?template=scenario.yml) · [Code of conduct](CODE_OF_CONDUCT.md) · [Changelog](CHANGELOG.md)
+
+## Project and license
+
+Created by [h7jb](https://github.com/h7jb) and maintained at [h7jb/GuildReel](https://github.com/h7jb/GuildReel). See the [first public implementation](https://github.com/h7jb/GuildReel/commit/853d792fec3914c9d651045a6dfe0c4e1e4cc00a), [citation metadata](CITATION.cff) and [release history](https://github.com/h7jb/GuildReel/releases). Join the [GuildReel community](https://discord.gg/m7MMCe62QM) for help.
+
+© 2026 h7jb and GuildReel contributors. Distributed under the [MIT license](LICENSE). GuildReel is an independent project. Discord has no affiliation with it and has not endorsed it.

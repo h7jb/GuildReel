@@ -482,7 +482,7 @@ $('guide').onclick = () => {
       : '<p>Choose a scenario, click a bot button or enter a suggested command. Switch actors to compare permissions. This observer view includes private replies.</p><p>Click an event to inspect it. Replay checks responses against the recording. Export before reloading to save up to 100 steps. Keep private data out of recordings.</p><p>Studio runs the included simulations offline. To test your own handler, put the exported reel in the project folder and run this from Node.js.</p>') +
     '<code dir="ltr">node bin/guildreel.js guildreel-' +
     scene +
-    '.json examples/handler.mjs</code><p><small>GuildReel v0.2.0 · Independent project by h7jb · Not affiliated with Discord</small></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/h7jb/GuildReel">GitHub ↗</a> &nbsp; <a target="_blank" rel="noopener noreferrer" href="https://discord.gg/wx2evxe9bg">Discord ↗</a>';
+    '.json examples/handler.mjs</code><p><small>GuildReel v/*VERSION*/ · Independent project by h7jb · Not affiliated with Discord</small></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/h7jb/GuildReel">GitHub ↗</a> &nbsp; <a target="_blank" rel="noopener noreferrer" href="https://discord.gg/m7MMCe62QM">Discord ↗</a>';
   $('dialog').showModal();
 };
 start('support');

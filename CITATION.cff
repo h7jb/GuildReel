@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use GuildReel, please cite the software and link to its original repository."
+title: GuildReel
+type: software
+authors:
+  - name: h7jb
+    website: "https://github.com/h7jb"
+repository-code: "https://github.com/h7jb/GuildReel"
+url: "https://h7jb.github.io/GuildReel/"
+version: "0.3.0"
+date-released: 2026-12-28
+license: MIT
+keywords:
+  - Discord
+  - bot testing
+  - simulation
+  - JavaScript
+  - Python

@@ -1027,7 +1027,8 @@ async function click(b) {
     return popup(
       tr('GuildReel guide', 'دليل GuildReel'),
       `<p>${tr('Choose a member on the right to act as them. Use the + in the server rail to set the member count. Use the channel controls to inspect IDs.', 'اختر عضو من القائمة لتجرب السيرفر بحسابه. اضغط + في شريط السيرفرات لتحديد عدد الأعضاء. افتح إعدادات القناة لمعرفة معرّفها.')}</p><p>${tr('Demo commands', 'أوامر البوت التجريبي')}</p><code>/ping\n/ticket\n/ban @Leo   (Sam)</code><p>${tr('The local runner supports parts of discord.js 11–14, Eris, Oceanic.js and discord.py 2. State lives in memory. The separate Reels tool records scripted scenarios.', 'التطبيق المحلي يدعم أجزاء من discord.js 11–14, Eris, Oceanic.js وdiscord.py 2. يتم حفظ الحالة في الذاكرة مؤقتًا. أداة Reels منفصلة لتسجيل السيناريوهات الجاهزة.')}</p>
- <div class="row">${button('bot', tr('Run my bot', 'تشغيل بوتي'), '', 'action')} <a href="reels.html" target="_blank" rel="noopener">${icon('film')} Reels</a> · <a href="${repo}" target="_blank" rel="noopener">GitHub</a> · <a href="https://discord.gg/wx2evxe9bg" target="_blank" rel="noopener">Community</a></div>`
+ <p>${tr('GuildReel is an independent project by','GuildReel مشروع مستقل من')} <a href="https://github.com/h7jb" target="_blank" rel="noopener noreferrer">h7jb</a>. ${tr('Unaffiliated with Discord.','لا يتبع لشركة Discord.')}</p>
+ <div class="row">${button('bot', tr('Run my bot', 'تشغيل بوتي'), '', 'action')} <a href="reels.html" target="_blank" rel="noopener">${icon('film')} Reels</a> · <a href="${repo}" target="_blank" rel="noopener">GitHub</a> · <a href="https://discord.gg/m7MMCe62QM" target="_blank" rel="noopener noreferrer">${tr('Community','سيرفر المجتمع')}</a></div>`
     );
 }
 document.addEventListener('click', (e) => {
