@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#121315">
+<meta name="description" content="Build a virtual Discord server and test bot commands, ticket flows and permissions. GuildReel supports local discord.js and discord.py projects.">
+<title>GuildReel · Virtual server</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233397ef'/%3E%3Cpath d='M23 9A10 10 0 1 0 25 22V16H15' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+ <div class="brand"><svg viewBox="0 0 34 34" width="25" height="25" role="img" aria-label="GuildReel"><rect width="34" height="34" rx="10" fill="#3094ef"/><path d="M24 10A10.5 10.5 0 1 0 26 23V17H16" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/></svg>GuildReel</div>
+ <div class="center" id="location"></div>
+ <nav><button id="language">العربية</button><button data-act="logs" data-icon="terminal" title="Console"></button><button data-act="help" data-icon="help" title="Help"></button></nav>
+</header>
+<main>
+ <div class="rail">
+  <button data-act="settings" class="server" title="Server settings"><svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#224057"/><stop offset="1" stop-color="#ee9669"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h48v48H0z"/><circle cx="27" cy="21" r="11" fill="#ffdf99"/><path d="m0 29 15-12 13 14 10-9 10 6v20H0" fill="#885850"/><path d="m0 30 10-5 13 9 18-5 7 6v14H0" fill="#233644"/><path d="M0 36q25 10 48-2v14H0" fill="#12252a"/><path d="M8 6v5M5.5 8.5h5M15 12v2m20-9v3" stroke="#fff6da"/></svg></button>
+  <span class="cut"></span>
+  <button data-act="new" data-icon="plus" title="New server"></button>
+  <button data-act="bot" data-icon="bot" title="Bot project"></button>
+  <span class="grow"></span>
+  <a aria-label="GitHub" data-icon="github" href="https://github.com/h7jb/GuildReel" target="_blank" rel="noopener"></a>
+  <button data-act="help" data-icon="book" title="Guides"></button>
+ </div>
+ <aside id="sidebar">
+   <button class="bar" data-act="settings"><b id="guild"></b><i data-icon="down"></i></button>
+   <div id="channels"></div>
+   <section id="botbox"></section>
+   <div id="profile"></div>
+ </aside>
+ <section class="room">
+   <div class="bar roomhead">
+    <button data-act="side" data-icon="menu" class="mobile" title="Channels"></button>
+    <i data-icon="hash"></i><b id="channel"></b>
+    <span id="topic"></span><span class="grow"></span>
+    <button data-act="channelInfo" data-icon="sliders" title="Channel details"></button>
+    <button data-act="members" data-icon="users" title="Members"></button>
+    <label id="searchbox"><input type="search" id="search" maxlength="90" aria-label="Search"><i data-icon="search"></i></label>
+   </div>
+   <div id="stream"><div id="chat" role="log"></div></div>
+   <section class="compose">
+     <div id="suggestions" hidden></div>
+     <form id="send"><button type="button" data-act="commands" title="Commands" data-icon="plus"></button><input id="draft" autocomplete="off" maxlength="2000" dir="auto" aria-label="Message"><button type="button" data-act="emoji" data-icon="smile" title="Emoji"></button><button id="sendBtn" title="Send" data-icon="send"></button></form>
+   </section>
+   <section id="console" hidden><div class="row"><i data-icon="terminal"></i><b>Console</b><span class="grow"></span><button data-act="logs" data-icon="x" title="Close"></button></div><pre id="output" dir="ltr"></pre></section>
+ </section>
+ <aside id="members"></aside>
+</main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>/*SOURCE*/</script>
+</body></html>

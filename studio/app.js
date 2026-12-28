@@ -28,12 +28,12 @@ function icon(name, size = 17, cls = '') {
   );
 }
 function face(index, size = 39) {
-  const color = ['#ffad8d', '#77dfc9', '#ffda84', '#b89aff'][index];
+  const color = ['#ffad8d', '#77dfc9', '#ffda84', '#9ad3ff'][index];
   const shapes = [
-    '<path d="M4 28V17L6 6l9 6h10l9-6 2 12v10" fill="#492b40"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#ffdfbc"/>',
+    '<path d="M4 28V17L6 6l9 6h10l9-6 2 12v10" fill="#2b3c49"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#ffdfbc"/>',
     '<path d="M4 25q1-11 6-13Q6 3 12 3q5 0 5 8h6q0-8 6-8 5 0 2 10 6 5 5 14" fill="#23545b"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#acf3dc"/>',
     '<rect x="5" y="12" width="30" height="23" rx="10" fill="#fff0b7"/><path d="M4 16Q5 2 19 4q14-1 16 12H2" fill="#884c33"/><path d="M6 16h32" stroke="#4d3433" stroke-width="3"/>',
-    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#282344"/><path d="M20 10V5" stroke="#282344" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>'
+    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#233644"/><path d="M20 10V5" stroke="#233644" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>'
   ];
   return (
     '<svg aria-hidden="true" width="' +
@@ -47,7 +47,7 @@ function face(index, size = 39) {
     '"/>' +
     shapes[index] +
     '<path d="M14 21v3m12-3v3m-9 4q3 3 6 0" stroke="' +
-    (index === 3 ? '#deceff' : '#31233c') +
+    (index === 3 ? '#ceeaff' : '#23313c') +
     '" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>'
   );
 }
@@ -482,7 +482,7 @@ $('guide').onclick = () => {
       : '<p>Choose a scenario, click a bot button or enter a suggested command. Switch actors to compare permissions. This observer view includes private replies.</p><p>Click an event to inspect it. Replay checks responses against the recording. Export before reloading to save up to 100 steps. Keep private data out of recordings.</p><p>Studio runs the included simulations offline. To test your own handler, put the exported reel in the project folder and run this from Node.js.</p>') +
     '<code dir="ltr">node bin/guildreel.js guildreel-' +
     scene +
-    '.json examples/handler.mjs</code><p><small>GuildReel v0.1.0 · Independent project by h7jb · Not affiliated with Discord</small></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/h7jb/GuildReel">GitHub ↗</a> &nbsp; <a target="_blank" rel="noopener noreferrer" href="https://discord.gg/wx2evxe9bg">Discord ↗</a>';
+    '.json examples/handler.mjs</code><p><small>GuildReel v0.2.0 · Independent project by h7jb · Not affiliated with Discord</small></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/h7jb/GuildReel">GitHub ↗</a> &nbsp; <a target="_blank" rel="noopener noreferrer" href="https://discord.gg/wx2evxe9bg">Discord ↗</a>';
   $('dialog').showModal();
 };
 start('support');

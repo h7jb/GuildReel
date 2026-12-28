@@ -2,3 +2,6 @@
 *.png binary
 *.gif binary
 *.mp4 binary
+*.cmd text eol=crlf
+docs/index.html linguist-generated=true
+docs/reels.html linguist-generated=true

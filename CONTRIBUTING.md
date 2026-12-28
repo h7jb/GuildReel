@@ -1,24 +1,25 @@
 # Contributing to GuildReel
 
-Start with an interaction you can describe in a few clicks. A small reproducible reel helps us verify a fix.
+Start with a small reproducible bot behavior. State which SDK and version produced it. Use fictional names and IDs. Remove tokens, local session URLs and personal data from logs.
 
-1. Fork the project, clone your fork and create a branch from `main`.
-2. Use Node.js 22 or newer. No package installation is needed.
-3. Edit the shared model in `src/engine.js` or the interface in `studio/`.
-4. Add a failing regression test under `test/`. For a new interaction, check an allowed and a denied path.
-5. Run `npm test`, `npm run build`, `npm run demo` and `git diff --check`. Open `docs/index.html` in a browser.
-6. Submit your branch with the generated page and a short explanation. For UI changes, include desktop and mobile screenshots with fictional data.
+1. Fork, branch from `main` and install Node 22+ and the dependencies with `npm ci --ignore-scripts`.
+2. Add a regression test to `test/`. Check allowed and denied paths for permission changes.
+3. Edit the source files below. Generate both browser pages with `npm run build`.
+4. Run `npm test`, `npm run demo` and `git diff --check`. For SDK changes, install the sample dependencies in the [setup guide](docs/compatibility.md) and run `npm run test:bots`.
+5. Include the generated pages in the PR. For UI work, check narrow and desktop layouts, both languages, and keyboard operation.
 
-## Good places to start
+| Path | Responsibility |
+| --- | --- |
+| `src/guild.js` | Shared guild state, permissions, messages, interactions and demo |
+| `runtime/protocol.js` | Gateway events and REST routes |
+| `runtime/server.js` | Local process lifecycle, picker, session and HTTP controls |
+| `runtime/*adapter*` | SDK-specific startup and transport |
+| `web/` | Virtual server page |
+| `src/engine.js` and `studio/` | Deterministic Reels scenarios and browser recorder |
+| `samples/` and `integration/` | Executable SDK projects and integration checks |
 
-- Add a fixture that replays a stale confirmation button.
-- Make the French or Spanish interface available alongside Arabic and English.
-- Propose a self-assignable role scenario with a small example reel.
+Keep the public playground independent of a backend. Escape dynamic content and keep network-capable features in the trusted local process. Discuss large changes or reel schema revisions before starting a PR. Contributions are accepted under the MIT license.
 
-Keep the built-in simulations deterministic and offline. The checked-in HTML is generated. Edit the source rather than modifying the output directly. Keep user-provided text escaped, avoid external scripts, and never include real account data.
+## Maintainer tasks
 
-Contributions are accepted under the project's MIT license. Discuss changes to the reel schema before opening a large PR.
-
-## Maintainer release process
-
-Update the version in `package.json`, the Studio guide and the changelog. Run the tests and rebuild the page. The **Release Studio** workflow checks the source and publishes the HTML and a checksum when you push a matching version tag or manually start the workflow from main. Choose a new version for each release. Existing releases are never replaced.
+Bump the version and lockfile, update the changelog, and run all checks. The release workflow packages the checked source, offline demo and checksums on a version change to `package.json` on main, a matching tag or a manual run. It skips existing releases. The optional `scripts/setup-github.ps1` script updates the upstream description, homepage and topics using an authenticated maintainer session in GitHub CLI.

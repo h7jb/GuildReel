@@ -19,3 +19,13 @@ body:
     id: version
     attributes:
       label: Browser or Node.js version and OS
+  - type: input
+    id: sdk
+    attributes:
+      label: SDK and version, if using the local runner
+      placeholder: discord.js 14.29.0
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant console lines
+      description: Remove bot tokens, folder paths, IDs and local session URLs before posting.

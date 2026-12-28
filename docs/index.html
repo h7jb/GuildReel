@@ -3,995 +3,1758 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#111218">
-<meta name="description" content="Record a Discord bot interaction, switch roles and replay it as a local test. Try GuildReel without signing in.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b6a4ff'/%3E%3Cpath d='M24 9A10 10 0 1 0 25 22V16H15' fill='none' stroke='%2314131c' stroke-width='5'/%3E%3C/svg%3E">
-<title>GuildReel — Bot simulator</title>
-<style>* {
-  box-sizing: border-box;
-}
-:root {
+<meta name="theme-color" content="#121315">
+<meta name="description" content="Build a virtual Discord server and test bot commands, ticket flows and permissions. GuildReel supports local discord.js and discord.py projects.">
+<title>GuildReel · Virtual server</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%233397ef'/%3E%3Cpath d='M23 9A10 10 0 1 0 25 22V16H15' fill='none' stroke='white' stroke-width='5'/%3E%3C/svg%3E">
+<style>:root {
   color-scheme: dark;
-  --bg: #111216;
-  --panel: #17181e;
-  --line: #2b2c35;
-  --soft: #a2a5b4;
-  --violet: #b49aff;
-  --mint: #6ad9ba;
-  --white: #f3f3fa;
-  --mono: Consolas, 'Liberation Mono', monospace;
+  --black: #101113;
+  --side: #18191d;
+  --chat: #202126;
+  --field: #2a2c32;
+  --line: #303137;
+  --text: #eeeef1;
+  --muted: #a3a5ae;
+  --primary: #3089df;
+  --green: #49c08b;
+  --red: #ff777e;
+}
+* {
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #41454c transparent;
 }
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--white);
+  color: var(--text);
+  background: var(--black);
   font:
-    14px/1.5 system-ui,
-    'Segoe UI',
+    15px/1.4 'Segoe UI',
+    system-ui,
     sans-serif;
 }
 button,
-input {
-  color: inherit;
+a,
+input,
+select,
+textarea {
   font: inherit;
+  color: inherit;
+}
+button,
+a {
+  cursor: pointer;
 }
 button {
-  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
   display: inline-flex;
-  gap: 8px;
   align-items: center;
   justify-content: center;
-  border: 0;
-  background: transparent;
-  border-radius: 8px;
-  padding: 8px 11px;
-  font-size: 13px;
-  font-weight: 560;
-  transition:
-    background 0.14s,
-    color 0.14s;
+  gap: 8px;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 550;
+  color: #c4c7ce;
+}
+a {
+  color: #68bcff;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
 }
 button:hover {
-  background: #ffffff0d;
-  color: #fff;
-}
-button:focus-visible,
-input:focus-visible {
-  outline: 2px solid var(--violet);
-  outline-offset: 2px;
+  background: #ffffff10;
+  color: white;
 }
 button:disabled {
-  opacity: 0.46;
   cursor: default;
+  opacity: 0.45;
 }
-svg {
-  vertical-align: middle;
+:focus-visible {
+  outline: 2px solid #63b8ff;
+  outline-offset: 1px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  min-width: 0;
+  background: #121316;
+  border: 1px solid #373840;
+  border-radius: 8px;
+  padding: 10px;
+}
+input::placeholder {
+  color: #91949e;
+}
+input[type='checkbox'] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
   flex-shrink: 0;
 }
-h3 {
-  font-size: 11px;
-  color: #a1a3b1;
-  letter-spacing: 1.35px;
-  text-transform: uppercase;
-  margin: 0 0 14px;
+[hidden] {
+  display: none !important;
+}
+i,
+i svg,
+button svg {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+b,
+strong {
   font-weight: 650;
 }
 small {
   font-size: 12px;
-  color: var(--soft);
+  color: var(--muted);
 }
+.grow {
+  flex: 1;
+}
+.row,
+.bar,
 header,
 .brand,
-.nav,
-.live,
-.channel,
-.bar,
-#composer,
-.controls,
-.by,
+nav,
+.center,
+#send,
+#profile,
+.actor,
+.group,
+.item,
 .person,
-.line,
-.row,
-#quick {
+.author,
+.status,
+.section-title,
+#searchbox {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
+  min-width: 0;
 }
 header {
-  height: 74px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 26px;
+  height: 43px;
   justify-content: space-between;
-  background: #131419;
+  position: relative;
+  padding: 0 14px 0 17px;
 }
 .brand {
-  font-size: 23px;
-  letter-spacing: -1.1px;
-  font-weight: 750;
   direction: ltr;
+  font-size: 16px;
+  letter-spacing: -0.55px;
+  font-weight: 720;
 }
-.nav {
-  gap: 12px;
+.center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  font-weight: 560;
+  color: #c6c7cd;
+  max-width: 37%;
 }
-.live {
-  color: #bbccca;
-  font-size: 12px;
-  margin-inline-end: 10px;
-  gap: 8px;
+.center span,
+#guild,
+#channel,
+.item span,
+.person span,
+.actor span,
+.status strong,
+.profileName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.live i {
-  height: 7px;
-  width: 7px;
-  border-radius: 50%;
-  background: var(--mint);
-  box-shadow: 0 0 0 4px #66e3be13;
+.center i {
+  color: #868b94;
 }
-#lang,
-#guide,
-#save {
-  border: 1px solid #353640;
-  background: #1c1d24;
+nav {
+  gap: 5px;
 }
-#lang,
-#guide {
-  padding: 6px 12px;
+nav button,
+.bar button,
+#send button,
+#profile button,
+.row button[data-icon] {
+  height: 32px;
+  min-width: 32px;
 }
-#lang:hover,
-#guide:hover,
-#save:hover {
-  background: #30303b;
+#language {
+  font-size: 13px;
+  padding: 0 10px;
 }
 main {
+  height: calc(100dvh - 43px);
   display: grid;
-  grid-template-columns: clamp(218px, 18vw, 290px) minmax(0, 1fr) clamp(305px, 26vw, 420px);
-  height: calc(100dvh - 74px);
-  min-height: 655px;
+  grid-template-columns: 71px clamp(218px, 19vw, 304px) minmax(0, 1fr) clamp(209px, 17vw, 280px);
+  overflow: hidden;
 }
-.side,
-.chat,
-.trace {
+.rail,
+#sidebar,
+.room,
+#members {
   display: flex;
   flex-direction: column;
   min-height: 0;
   min-width: 0;
 }
-.side,
-.trace {
-  background: #15161b;
-}
-.side {
-  border-inline-end: 1px solid var(--line);
-  gap: 32px;
-  overflow: auto;
-  padding: 26px 15px 19px;
-}
-.side h3 {
-  padding-inline: 11px;
-}
-.side button {
-  padding: 11px;
-  display: flex;
-  justify-content: start;
-  gap: 12px;
-  width: 100%;
-  text-align: start;
-  color: #c5c6d1;
-  margin: 3px 0;
-  border: 1px solid transparent;
-  font-size: 14px;
-}
-.side .chosen {
-  color: #ddd4ff;
-  background: #252137;
-  border-color: #42365f;
-}
-.side .chosen svg {
-  color: var(--violet);
-}
-.person span {
-  display: grid;
-}
-.person small {
-  font-size: 11px;
-  font-weight: 400;
-}
-.person:after {
-  content: '';
-  margin-inline-start: auto;
-  width: 11px;
-  height: 11px;
-  border: 1px solid #535562;
-  border-radius: 100%;
-}
-.person[aria-pressed='true']:after {
-  box-shadow: inset 0 0 0 3px #20192f;
-  background: var(--violet);
-  border-color: var(--violet);
-}
-.side .person[aria-pressed='true'] {
-  background: #20212a;
-  color: white;
-}
-.note {
-  margin-top: auto;
-  border-radius: 13px;
-  background: linear-gradient(130deg, #272238, #1c1b27);
-  border: 1px solid #3c344c;
-  padding: 14px 16px;
-  display: grid;
-  gap: 6px;
-}
-.note small {
-  line-height: 1.6;
-  color: #c1bacf;
-}
-.channel,
-.bar {
-  min-height: 60px;
-  border-bottom: 1px solid var(--line);
-  padding: 0 20px;
-}
-.channel b,
-.bar b {
-  font-size: 15px;
-  display: inline-flex;
+.rail {
   gap: 9px;
   align-items: center;
+  padding: 10px 0 15px;
 }
-.hash {
-  font-size: 22px;
-  color: #9697ab;
+.rail button,
+.rail a {
+  width: 43px;
+  height: 43px;
+  background: #22242a;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #c6ccd4;
+  transition: 0.15s;
 }
-.spacer {
-  flex: 1;
+.rail .server {
+  border-radius: 12px;
+  position: relative;
 }
-.channel button,
-.bar button {
-  color: var(--soft);
-  font-size: 12px;
-  padding: 7px 6px;
+.server svg {
+  border-radius: 12px;
 }
-.chat {
-  background: #1b1c23;
-}
-#feed {
-  overflow: auto;
-  flex: 1;
-  padding: 0 clamp(20px, 2.4vw, 40px) 18px;
-  scrollbar-width: thin;
-}
-.intro {
-  padding-top: clamp(24px, 5vh, 65px);
-}
-.intro > svg {
-  background: #292539;
-  color: #b69eff;
-  padding: 13px;
-  border-radius: 17px;
-  border: 1px solid #494060;
-}
-h1 {
-  font-weight: 720;
-  letter-spacing: -1px;
-  font-size: clamp(24px, 2.15vw, 36px);
-  margin: 12px 0 5px;
-  line-height: 1.2;
-}
-.intro p {
-  font-size: 14px;
-  color: #b1b1c2;
-  margin: 0;
-  max-width: 520px;
-  line-height: 1.6;
-}
-.divider {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font: 11px var(--mono);
-  color: #9698a7;
-  margin: 23px 0;
-}
-.divider:before,
-.divider:after {
+.server:before {
   content: '';
-  height: 1px;
-  flex: 1;
-  background: #32333d;
-}
-.line {
-  align-items: flex-start;
-  gap: 13px;
-  margin-top: 21px;
-}
-.line > div {
-  min-width: 0;
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.by {
-  gap: 8px;
-  margin-bottom: 4px;
-  font-weight: 650;
-}
-.by small {
-  color: #9295a7;
-  font-size: 11px;
-  font-weight: 400;
-}
-.by em {
-  font: 700 10px system-ui;
-  background: #7660cb;
-  color: white;
-  padding: 1px 5px;
+  height: 34px;
+  width: 4px;
+  background: #eff0f3;
+  position: absolute;
+  inset-inline-start: -14px;
+  top: 5px;
   border-radius: 4px;
 }
-.cmd {
-  display: inline-block;
-  direction: ltr;
-  font: 14px/1.6 var(--mono);
-  padding: 2px 8px;
-  color: #d3c4ff;
-  border-radius: 5px;
-  background: #383151;
-  white-space: pre-wrap;
-  max-width: 100%;
+.cut {
+  width: 32px;
+  height: 1px;
+  background: var(--line);
+  margin: 2px 0;
 }
-.bubble {
-  position: relative;
-  border-radius: 5px 12px 12px 5px;
-  background: #23252f;
-  max-width: 460px;
-  padding: 15px 17px;
-  border-inline-start: 3px solid var(--violet);
-  margin-top: 10px;
-  color: #d7d7e3;
-  line-height: 1.65;
+.rail button[data-act='new'] {
+  color: var(--green);
 }
-.bubble strong {
-  display: block;
-  font-size: 15px;
-  color: #f2f1f8;
-  margin-bottom: 3px;
+.rail button:hover,
+.rail a:hover {
+  background: #2a78b9;
+  color: white;
 }
-.bubble.deny {
-  border-color: #ffad80;
+#sidebar,
+#members {
+  background: var(--side);
 }
-.bubble small {
-  color: #ffbb8d;
+#sidebar {
+  border-start-start-radius: 15px;
+  border: 1px solid var(--line);
+  border-bottom: none;
 }
-.primary,
-.send {
-  background: #b79dff;
-  color: #1d1239;
-  font-weight: 670;
+.bar {
+  height: 53px;
+  border-bottom: 1px solid var(--line);
+  padding: 0 16px;
+  flex-shrink: 0;
 }
-.primary:hover,
-.send:hover {
-  background: #cfbcff;
-  color: #160c2e;
-}
-.bubble button {
-  margin-top: 13px;
-  margin-inline-end: 6px;
-}
-.bubble input {
-  background: #191a20;
-  border: 1px solid #474657;
-  padding: 10px;
+#sidebar > .bar {
   width: 100%;
-  border-radius: 6px;
-  margin-top: 10px;
+  justify-content: space-between;
+  border-radius: 0;
+  font-size: 16px;
+  color: var(--text);
 }
-.compose {
-  padding: 12px clamp(16px, 2.4vw, 40px) 24px;
-}
-#composer {
-  padding: 10px 11px 10px 14px;
-  background: #24252f;
-  border: 1px solid #3d3e4b;
-  border-radius: 13px;
-}
-#composer:focus-within {
-  border-color: #9280c3;
-}
-#input {
-  outline: none;
+#channels {
   flex: 1;
-  min-width: 0;
-  background: transparent;
-  border: none;
-  padding: 6px;
-}
-input::placeholder {
-  color: #a6a6b5;
-}
-.send {
-  height: 34px;
-  width: 34px;
-}
-#quick {
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
-}
-#quick button {
-  border: 1px solid #393945;
-  border-radius: 7px;
-  color: #c6c7d2;
-  padding: 4px 9px;
-  font: 12px/1.5 var(--mono);
-}
-.trace {
-  border-inline-start: 1px solid var(--line);
-}
-.bar b svg {
-  color: var(--violet);
-}
-#count {
-  color: var(--soft);
-  border-radius: 6px;
-  background: #292a34;
-  font: 12px var(--mono);
-  padding: 3px 6px;
-}
-.events {
-  flex: 1;
-  min-height: 92px;
   overflow: auto;
-  padding: 11px 13px;
-  scrollbar-width: thin;
+  padding: 12px 9px;
 }
-.events button {
-  justify-content: flex-start;
+.group {
+  margin: 16px 5px 6px;
+  color: #aeb1bc;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 4px;
+}
+.group button:first-child {
+  flex: 1;
+  justify-content: start;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: 12px;
+  gap: 5px;
+  height: 24px;
+  color: inherit;
+}
+.group button:last-child {
+  width: 21px;
+  height: 21px;
+}
+.item,
+.person {
   width: 100%;
-  padding: 12px 10px;
-  gap: 11px;
+  padding: 7px 9px;
+  justify-content: start;
+  gap: 10px;
+  font-weight: 500;
+  font-size: 15px;
+  height: 37px;
+  margin: 1px 0;
+  color: #afb2bc;
+}
+.item i,
+.item > svg {
+  color: #989da8;
+}
+.item.active,
+.person.active {
+  background: #32343b;
+  color: #fff;
+}
+.item.active svg {
+  color: #e7e9ee;
+}
+.item.new:after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: #65c4ff;
+  border-radius: 50%;
+  margin-inline-start: auto;
+}
+.item.top {
+  color: #c9cbd2;
+}
+.item small {
+  font-size: 11px;
+  background: #282a31;
+  border-radius: 6px;
+  padding: 2px 6px;
+  margin-inline-start: auto;
+}
+#botbox {
+  margin: 9px;
+  padding: 12px;
+  background: #222429;
+  border: 1px solid #32343b;
+  border-radius: 11px;
+}
+.status {
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.status > div,
+.actor > div,
+.person > div {
+  min-width: 0;
+  display: grid;
   text-align: start;
 }
-.events button[aria-current='true'] {
-  background: #252335;
+.status small {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  font-size: 11px;
+  margin-top: 2px;
 }
-.events span {
-  display: grid;
-  flex: 1;
-  min-width: 0;
+.pip {
+  width: 7px;
+  height: 7px;
+  background: #999faa;
+  border-radius: 100%;
 }
-.events strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.pip.on {
+  background: var(--green);
+}
+.pip.busy {
+  background: #ffc575;
+}
+.action,
+.danger,
+.plain {
+  padding: 8px 13px;
+  color: white;
   font-size: 13px;
+  background: #373a42;
 }
-.events small {
-  font-weight: 400;
-  font-size: 11px;
-  margin-top: 3px;
+.action {
+  background: #2175c5;
 }
-.events code {
-  color: #9596a8;
-  font-size: 11px;
+.action:hover {
+  background: #2164ab;
 }
-.events svg {
-  color: var(--mint);
+.plain:hover {
+  background: #474954;
 }
-.events .denied {
-  color: #ffb58b;
+.danger {
+  background: #b63f4a;
 }
-.events .failed {
-  color: #ff8383;
+.danger:hover {
+  background: #952c3a;
 }
-.result {
+#botbox > .action {
+  width: 100%;
+}
+#botbox .row button {
+  flex: 1;
   font-size: 12px;
-  margin: 0 18px;
-  color: var(--mint);
-  padding: 10px 0;
+  padding: 7px;
 }
-.result.fail {
-  color: #ff9898;
+#profile {
+  margin: 0 8px 9px;
+  padding: 7px;
+  background: #26272d;
+  border: 1px solid #393b42;
+  border-radius: 10px;
+  gap: 2px;
 }
-.inspect {
+.actor {
+  flex: 1;
+  justify-content: start;
+  padding-inline-end: 4px;
+  color: white;
+}
+.actor small,
+.person small {
+  font-size: 11px;
+}
+.portrait {
+  position: relative;
+  display: inline-flex;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.portrait:after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+  border: 3px solid var(--side);
+  background: var(--green);
+  width: 9px;
+  height: 9px;
+  border-radius: 100%;
+}
+.portrait.off:after {
+  background: #858893;
+}
+.room {
+  background: var(--chat);
   border-top: 1px solid var(--line);
-  min-height: 210px;
 }
-.inspect .bar {
+.roomhead {
+  gap: 9px;
+  padding: 0 14px;
+}
+.roomhead > i {
+  color: #a0a4af;
+}
+.roomhead b {
+  font-size: 16px;
+}
+#topic {
+  font-size: 13px;
+  padding-inline-start: 13px;
+  margin-inline-start: 5px;
+  border-inline-start: 1px solid #43464f;
+  color: var(--muted);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#searchbox {
+  height: 29px;
+  background: #121316;
+  border: 1px solid #303138;
+  border-radius: 7px;
+  width: clamp(116px, 13vw, 212px);
+  padding-inline-end: 7px;
+  color: #a2a5b1;
+}
+#search {
+  background: transparent;
   border: none;
-  justify-content: space-between;
-  min-height: 47px;
+  font-size: 13px;
+  padding: 6px 8px;
 }
-.bar h3 {
-  margin: 0;
-}
-pre {
-  margin: 0 18px;
-  padding: 14px;
-  font: 12px/1.7 var(--mono);
-  color: #d6d6e5;
+#stream {
   overflow: auto;
-  max-height: clamp(190px, 27vh, 340px);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+#chat {
+  margin-top: auto;
+  padding-bottom: 14px;
+}
+.intro {
+  padding: 38px 24px 15px;
+}
+.intro > i {
+  height: 68px;
+  width: 68px;
+  border-radius: 50%;
+  background: #383b44;
+  color: #fff;
+}
+h1 {
+  font-size: clamp(24px, 2.2vw, 36px);
+  letter-spacing: -1px;
+  line-height: 1.18;
+  margin: 14px 0 7px;
+  overflow-wrap: anywhere;
+}
+.intro p {
+  color: #bbbfc9;
+  margin: 0;
+  font-size: 15px;
+}
+.line {
+  margin: 15px 21px 16px;
+  height: 1px;
+  background: #3b3d46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.line small {
+  background: var(--chat);
+  padding: 0 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.msg {
+  padding: 8px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  min-width: 0;
+  position: relative;
+}
+.msg:hover {
+  background: #0000000e;
+}
+.msg > div {
+  min-width: 0;
+  flex: 1;
+}
+.author {
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.author b {
+  font-size: 15px;
+}
+.author em,
+.badge {
+  font: 700 10px/1.2 system-ui;
+  color: white;
+  background: #247aca;
+  border-radius: 4px;
+  padding: 2px 5px;
+}
+.author small {
+  font-size: 11px;
+  margin-inline-start: 2px;
+}
+.copy {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-  border-radius: 10px;
-  background: #0f1014;
-  border: 1px solid #292a34;
-  scrollbar-width: thin;
-  text-align: left;
+  line-height: 1.52;
+  color: #e2e3e7;
+  margin-top: 2px;
 }
-pre .key {
-  color: #bbabff;
+.jump,
+.mention {
+  display: inline;
+  color: #90ceff;
+  background: #24558155;
+  padding: 0 3px;
+  border-radius: 4px;
+  cursor: pointer;
 }
-pre .val {
-  color: #86ddc4;
+.embed {
+  max-width: 465px;
+  background: #27292f;
+  padding: 14px 16px;
+  border-radius: 5px 10px 10px 5px;
+  border-inline-start: 4px solid #45aaff;
+  margin-top: 8px;
+  font-size: 14px;
+  color: #d4d7dd;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
 }
-.controls {
-  padding: 17px 18px;
+.embed strong {
+  font-size: 16px;
+  color: white;
+  display: block;
+  margin-bottom: 6px;
 }
-.controls button {
+.embed p {
+  margin: 6px 0;
+}
+.embed .fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 12px;
+}
+.embed .fields div {
+  min-width: 90px;
+}
+.embed .fields b {
+  display: block;
+}
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+.buttons select {
+  width: min(100%, 335px);
+}
+.buttons button {
+  font-size: 14px;
+}
+.buttons .success {
+  background: #19794e;
+}
+.buttons .success:hover {
+  background: #206446;
+}
+.private {
+  background: #2276c119;
+}
+.compose {
+  padding: 7px 16px 20px;
+  position: relative;
+}
+#send {
+  border: 1px solid #41434e;
+  border-radius: 12px;
+  padding: 9px 11px;
+  background: #2a2c33;
+  gap: 8px;
+}
+#send:focus-within {
+  border-color: #606570;
+}
+#send > button:first-child {
+  border-radius: 100%;
+  min-width: 22px;
+  height: 22px;
+  margin: 0 5px;
+  background: #c2c5ce;
+  color: #292b31;
+}
+#sendBtn {
+  color: #63bcff;
+}
+#draft {
+  border: none;
+  background: none;
+  outline: none;
   flex: 1;
-  padding: 11px 5px;
+  padding: 5px 0;
 }
-dialog {
-  color: var(--white);
-  background: #202029;
-  border: 1px solid #41414e;
-  border-radius: 15px;
-  padding: 24px;
-  width: min(480px, 92vw);
-  line-height: 1.7;
+#suggestions {
+  position: absolute;
+  bottom: calc(100% - 2px);
+  inset-inline: 16px;
+  z-index: 1;
+  background: #191a1e;
+  border: 1px solid #363841;
+  border-radius: 12px;
+  max-height: 235px;
+  overflow: auto;
+  box-shadow: 0 5px 18px #0004;
+  padding: 6px;
 }
-dialog::backdrop {
-  background: #06060bbc;
+#suggestions button {
+  display: flex;
+  justify-content: start;
+  width: 100%;
+  padding: 9px;
 }
-dialog form {
-  float: right;
+#members {
+  padding: 14px 10px;
+  overflow: auto;
+  border-inline-start: 1px solid var(--line);
+  border-top: 1px solid var(--line);
 }
-dialog form button {
-  font-size: 24px;
-  padding: 0 10px;
+#members .group {
+  margin: 12px 8px 6px;
 }
-dialog h2 {
-  margin: 0;
+.section-title {
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 0 8px;
+  color: #c9cbd1;
 }
-dialog p {
-  color: #cdccd9;
+.section-title button {
+  min-width: 26px;
+  height: 28px;
 }
-dialog code {
-  color: #c8b3ff;
+.person {
+  height: 46px;
+  padding: 5px 8px;
+  font-size: 14px;
+}
+.person .badge {
+  padding: 2px 4px;
+  font-size: 9px;
+}
+.person .me {
+  color: #b7b9c3;
+  font-size: 10px;
+  border: 1px solid #535660;
+  padding: 1px 4px;
+  border-radius: 4px;
+}
+#console {
+  background: #121316;
+  border-top: 1px solid var(--line);
+  padding: 6px 14px;
+  max-height: 32%;
+  overflow: auto;
+}
+#output {
+  font:
+    12px/1.6 Consolas,
+    monospace;
+  color: #a4decb;
+  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+dialog {
+  background: #202126;
+  color: #eeeef3;
+  border: 1px solid #42434f;
+  padding: 23px;
+  width: min(480px, 94vw);
+  border-radius: 15px;
+  box-shadow: 0 16px 60px #0006;
+}
+dialog::backdrop {
+  background: #07090db0;
+}
+dialog h2 {
+  font-size: 21px;
+  margin: 0;
+  letter-spacing: -0.45px;
+  overflow-wrap: anywhere;
+}
+dialog p {
+  font-size: 14px;
+  color: #c2c4ca;
+  line-height: 1.6;
+}
+dialog label {
+  display: block;
+  margin: 14px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #dcdee5;
+}
+dialog .row {
+  margin: 8px 0;
+  flex-wrap: wrap;
+}
+dialog .row input:not([type='checkbox']) {
+  flex: 1;
+  min-width: 140px;
+}
+dialog .row input[type='checkbox'] {
+  margin: 0 4px;
+}
+dialog .row.check {
+  flex-wrap: nowrap;
+  align-items: start;
+}
+dialog .action,
+dialog .plain,
+dialog .danger {
+  padding: 10px 15px;
+}
+.end {
+  margin-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+}
+dialog code,
+dialog pre {
+  background: #101216;
+  border-radius: 7px;
+  color: #9cd5ff;
+  display: block;
+  font:
+    13px/1.7 Consolas,
+    monospace;
+  padding: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: left;
+}
+dialog details {
+  margin: 13px 0;
+}
+dialog summary {
+  cursor: pointer;
+  color: #a5cfff;
+}
 #toast {
+  background: #edf2fa;
   position: fixed;
+  color: #172132;
   bottom: 30px;
   left: 50%;
   transform: translateX(-50%);
-  color: #17131f;
-  background: #eee9ff;
+  max-width: 92vw;
   border-radius: 10px;
-  box-shadow: 0 6px 24px #0006;
   padding: 12px 20px;
+  box-shadow: 0 8px 30px #0005;
+  font-size: 14px;
+  z-index: 8;
+}
+.err {
+  color: #ff999d;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.mobile {
+  display: none;
+}
+main.hide {
+  grid-template-columns: 71px clamp(218px, 19vw, 304px) minmax(0, 1fr);
+}
+main.hide #members {
+  display: none;
 }
 [dir='rtl'] h1,
-[dir='rtl'] h3 {
+[dir='rtl'] h2 {
   letter-spacing: 0;
 }
-[dir='rtl'] .brand {
-  letter-spacing: -1px;
+@media (max-width: 1000px) {
+  main,
+  main.hide {
+    grid-template-columns: 64px 221px minmax(0, 1fr);
+  }
+  #members {
+    display: none;
+  }
+  main.people #members {
+    display: flex;
+    position: absolute;
+    inset-block: 95px 0;
+    inset-inline-end: 0;
+    width: 244px;
+    z-index: 2;
+    box-shadow: 0 10px 40px #0006;
+  }
+  #topic {
+    display: none;
+  }
 }
-@media (max-width: 1020px) {
-  main {
-    grid-template-columns: 1fr 300px;
-    height: auto;
-    min-height: calc(100dvh - 74px);
-  }
-  .side {
-    grid-column: 1/-1;
-    flex-direction: row;
-    gap: 6px;
-    padding: 10px;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-    flex-wrap: wrap;
-  }
-  #scenarios,
-  #actors {
+@media (max-width: 720px) {
+  .mobile {
     display: flex;
   }
-  .side h3,
-  .note,
-  .person:after {
-    display: none;
-  }
-  .side button {
-    width: auto;
-    margin: 0;
-    padding: 6px 9px;
-    font-size: 12px;
-    gap: 6px;
-  }
-  .chat,
-  .trace {
-    height: max(640px, calc(100dvh - 166px));
-  }
-}
-@media (max-width: 740px) {
-  header {
-    padding: 0 13px;
-    height: 60px;
-  }
-  .brand {
-    font-size: 19px;
-    gap: 6px;
-  }
-  .brand svg {
-    width: 30px;
-  }
-  .nav {
-    gap: 6px;
-  }
-  .live {
-    display: none;
-  }
-  #lang,
-  #guide {
-    padding: 5px 8px;
-    font-size: 12px;
-  }
-  main {
+  main,
+  main.hide {
     display: block;
   }
-  .side > div {
-    width: 100%;
+  .room {
+    height: 100%;
   }
-  #scenarios,
-  #actors {
-    justify-content: space-between;
-    gap: 3px;
-  }
-  .side button {
-    flex: 1;
-    justify-content: center;
-    font-size: 11px;
-    padding: 6px 2px;
-  }
-  .side button > svg {
-    width: 17px;
-  }
-  .side .person svg {
-    width: 26px;
-  }
-  .side .person {
-    justify-content: start;
-    padding-inline: 7px;
-  }
-  .person small {
-    font-size: 10px;
-  }
-  .chat {
-    height: clamp(550px, calc(100dvh - 183px), 820px);
-  }
-  .channel {
-    min-height: 47px;
-  }
-  .intro {
-    padding-top: 16px;
-  }
-  .intro > svg {
+  .rail,
+  #sidebar,
+  .center {
     display: none;
   }
-  h1 {
-    font-size: 23px;
-    margin-top: 0;
+  main.sidebar #sidebar,
+  main.sidebar .rail {
+    display: flex;
+    position: absolute;
+    inset-block: 43px 0;
+    z-index: 4;
   }
-  .intro p {
-    font-size: 13px;
+  main.sidebar #sidebar {
+    inset-inline-start: 60px;
+    width: min(260px, 70vw);
+    box-shadow: 50px 0 80px #0009;
   }
-  .divider {
-    margin: 13px 0;
+  main.sidebar .rail {
+    inset-inline-start: 0;
+    width: 60px;
+    background: var(--black);
   }
-  .line {
-    margin-top: 15px;
-    gap: 8px;
+  .msg {
+    padding: 8px 12px;
+    gap: 9px;
+    font-size: 14px;
   }
-  .line > svg {
-    width: 30px;
-    height: 30px;
+  .msg > svg {
+    width: 34px;
   }
-  .bubble {
-    padding: 11px 13px;
-    font-size: 13px;
+  .intro {
+    padding: 24px 15px 14px;
   }
   .compose {
-    padding-bottom: 14px;
+    padding: 6px 10px 12px;
   }
-  .trace {
-    height: auto;
+  #searchbox {
+    width: 94px;
   }
-  .events {
-    min-height: 110px;
-    max-height: 280px;
-    flex: auto;
+  .roomhead {
+    padding: 0 8px;
+    gap: 3px;
   }
-  #toast {
-    width: max-content;
-    max-width: 90%;
+  .roomhead > i {
+    display: none;
+  }
+  .roomhead b {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 15px;
   }
 }
-a {
-  color: var(--violet);
+.voice {
+  display: block;
+  margin: 5px 32px;
+  color: var(--green);
+}
+.status small {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.person > span.portrait {
+  overflow: visible;
+}
+.msg > svg {
+  flex-shrink: 0;
+}
+.row > a.action {
+  display: inline-block;
+  border-radius: 7px;
+}
+#chat code {
+  background: #111316;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.options {
+  opacity: 0;
+  padding: 0 6px;
+  letter-spacing: 1px;
+}
+.msg:hover .options,
+.options:focus-visible {
+  opacity: 1;
+}
+@media (hover: none) {
+  .options {
+    opacity: 1;
+  }
 }
 </style>
 </head>
 <body>
 <header>
- <div class="brand"><svg viewBox="0 0 44 44" width="38" height="38" aria-hidden="true"><rect width="44" height="44" rx="10" fill="#b6a4ff"/><path d="M32.5 12a14 14 0 1 0 1.5 19V22h-11" fill="none" stroke="#14131c" stroke-width="6" stroke-linejoin="round"/><rect x="20" y="18" width="17" height="8" rx="1.2" fill="#14131c"/><path d="M22 19.5v5l4-2.5Z" fill="#b6a4ff"/></svg> GuildReel</div>
- <div class="nav"><span class="live"><i></i><span data-t="local"></span></span><button id="lang">العربية</button><button id="guide" data-t="guide"></button></div>
+ <div class="brand"><svg viewBox="0 0 34 34" width="25" height="25" role="img" aria-label="GuildReel"><rect width="34" height="34" rx="10" fill="#3094ef"/><path d="M24 10A10.5 10.5 0 1 0 26 23V17H16" fill="none" stroke="white" stroke-width="5" stroke-linejoin="round"/></svg>GuildReel</div>
+ <div class="center" id="location"></div>
+ <nav><button id="language">العربية</button><button data-act="logs" data-icon="terminal" title="Console"></button><button data-act="help" data-icon="help" title="Help"></button></nav>
 </header>
 <main>
- <aside class="side">
-  <div><h3 data-t="scenarios"></h3><div id="scenarios"></div></div>
-  <div><h3 data-t="actor"></h3><div id="actors"></div></div>
-  <div class="note"><svg width="74" height="58" viewBox="0 0 74 58" aria-hidden="true">
-   <path d="M8 13L55 4L66 41L19 51Z" fill="#927bec" stroke="#171720" stroke-width="2"/>
-   <g transform="translate(5 9) rotate(7 29 19)" stroke="#171720" stroke-width="2">
-   <rect width="58" height="38" rx="6" fill="#c3b5ff"/><rect x="6" y="6" width="46" height="21" rx="4" fill="#faf0cb"/>
-   <path d="M9 13h40" stroke="#fa947b" stroke-width="5"/><rect x="12" y="11" width="34" height="12" rx="6" fill="#171720"/>
-   <circle cx="19" cy="17" r="4" fill="#eeeefa"/><circle cx="39" cy="17" r="4" fill="#eeeefa"/>
-   <path d="M13 37l4-6h24l4 6" fill="#9175e7"/></g></svg>
-   <strong data-t="note"></strong><small data-t="tip"></small>
-  </div>
+ <div class="rail">
+  <button data-act="settings" class="server" title="Server settings"><svg viewBox="0 0 48 48" width="44" height="44"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#224057"/><stop offset="1" stop-color="#ee9669"/></linearGradient></defs><path fill="url(#sky)" d="M0 0h48v48H0z"/><circle cx="27" cy="21" r="11" fill="#ffdf99"/><path d="m0 29 15-12 13 14 10-9 10 6v20H0" fill="#885850"/><path d="m0 30 10-5 13 9 18-5 7 6v14H0" fill="#233644"/><path d="M0 36q25 10 48-2v14H0" fill="#12252a"/><path d="M8 6v5M5.5 8.5h5M15 12v2m20-9v3" stroke="#fff6da"/></svg></button>
+  <span class="cut"></span>
+  <button data-act="new" data-icon="plus" title="New server"></button>
+  <button data-act="bot" data-icon="bot" title="Bot project"></button>
+  <span class="grow"></span>
+  <a aria-label="GitHub" data-icon="github" href="https://github.com/h7jb/GuildReel" target="_blank" rel="noopener"></a>
+  <button data-act="help" data-icon="book" title="Guides"></button>
+ </div>
+ <aside id="sidebar">
+   <button class="bar" data-act="settings"><b id="guild"></b><i data-icon="down"></i></button>
+   <div id="channels"></div>
+   <section id="botbox"></section>
+   <div id="profile"></div>
  </aside>
- <section class="chat">
-  <div class="channel"><span class="hash">#</span><b id="room"></b><span class="spacer"></span>
-  <button id="reset" data-ico="reset" data-t="reset"></button></div>
-  <div id="feed" role="log" aria-live="polite"></div>
-  <div class="compose">
-   <div id="quick"></div>
-   <form id="composer"><span id="face"></span><input id="input" maxlength="120" autocomplete="off" aria-label="Command"><button class="send" aria-label="Send" data-ico="arrow"></button></form>
-  </div>
+ <section class="room">
+   <div class="bar roomhead">
+    <button data-act="side" data-icon="menu" class="mobile" title="Channels"></button>
+    <i data-icon="hash"></i><b id="channel"></b>
+    <span id="topic"></span><span class="grow"></span>
+    <button data-act="channelInfo" data-icon="sliders" title="Channel details"></button>
+    <button data-act="members" data-icon="users" title="Members"></button>
+    <label id="searchbox"><input type="search" id="search" maxlength="90" aria-label="Search"><i data-icon="search"></i></label>
+   </div>
+   <div id="stream"><div id="chat" role="log"></div></div>
+   <section class="compose">
+     <div id="suggestions" hidden></div>
+     <form id="send"><button type="button" data-act="commands" title="Commands" data-icon="plus"></button><input id="draft" autocomplete="off" maxlength="2000" dir="auto" aria-label="Message"><button type="button" data-act="emoji" data-icon="smile" title="Emoji"></button><button id="sendBtn" title="Send" data-icon="send"></button></form>
+   </section>
+   <section id="console" hidden><div class="row"><i data-icon="terminal"></i><b>Console</b><span class="grow"></span><button data-act="logs" data-icon="x" title="Close"></button></div><pre id="output" dir="ltr"></pre></section>
  </section>
- <aside class="trace">
-   <div class="bar"><b data-ico="activity" data-t="trace"></b><span id="count"></span><span class="spacer"></span><button id="import" data-ico="upload" data-t="import"></button><input type="file" accept=".json" id="picker" hidden></div>
-   <div class="events" id="events"></div>
-   <div class="result" id="result" role="status"></div>
-   <div class="inspect"><div class="bar"><h3 data-t="payload"></h3><button id="copy" data-ico="copy" data-t="copy"></button></div><pre id="payload" dir="ltr"></pre></div>
-   <div class="controls"><button class="primary" id="play" data-ico="play" data-t="replay"></button><button id="save" data-ico="download" data-t="save"></button></div>
- </aside>
+ <aside id="members"></aside>
 </main>
-<dialog id="dialog"><form method="dialog"><button aria-label="Close">×</button></form><div id="info"></div></dialog>
+<dialog id="dialog"></dialog>
 <div id="toast" role="status" hidden></div>
 <script>'use strict';
-// The shared, network-free interaction model for Studio and the Node runner.
-const actors = [
-  { name: 'Mina', id: '10001', role: 'Member' },
-  { name: 'Leo', id: '10002', role: 'Member' },
-  { name: 'Sam', id: '10003', role: 'Moderator' }
+// The virtual guild is shared by the static playground and local protocol server.
+const GUILD = '1100000000000000000',
+  BOT = '1100000000000000001',
+  MOD = '1100000000000000002';
+const ALL = '1125899906842623',
+  BASIC = String(64n | 1024n | 2048n | 16384n | 32768n | 65536n | 1048576n | 2097152n | 2147483648n);
+const idAt = (i) => String(1100000000000010000n + BigInt(i));
+const seedNames = [
+  'Mina',
+  'Leo',
+  'Sam',
+  'Nora',
+  'Rami',
+  'Yara',
+  'Alex',
+  'Sami',
+  'Kai',
+  'Luna',
+  'Noah',
+  'Jade'
 ];
-const scenarios = ['support', 'moderation', 'welcome'];
-const allowed = {
-  support: ['ticket', 'open', 'submit', 'close'],
-  moderation: ['purge', 'confirm', 'cancel'],
-  welcome: ['join', 'verify', 'leave']
-};
-const commands = ['ticket', 'purge'];
-const forms = ['submit'];
-const limit = 100;
-function validateAction(scenario, action) {
-  if (
-    !scenarios.includes(scenario) ||
-    !action ||
-    !allowed[scenario].includes(action.kind) ||
-    !Number.isInteger(action.actor) ||
-    !actors[action.actor] ||
-    typeof action.value !== 'string' ||
-    action.value.length > 120
-  )
-    throw Error('Invalid interaction');
-  if (action.kind === 'submit' && !action.value.trim()) throw Error('A subject is required');
-  if (action.kind === 'purge' && !/^(?:[1-9]|[1-9][0-9]|100)$/.test(action.value))
-    throw Error('Use /purge 1–100');
-}
-function validateReel(data) {
-  if (
-    data?.version !== 1 ||
-    !scenarios.includes(data.scenario) ||
-    !Array.isArray(data.steps) ||
-    data.steps.length > limit ||
-    !data.steps.length
-  )
-    throw Error('Invalid reel format (v1)');
-  for (const step of data.steps) {
-    validateAction(data.scenario, step?.action);
-    if (!step.expect || typeof step.expect.content !== 'string') throw Error('Missing expectation');
+const now = () => new Date().toISOString();
+const clean = (v, max = 50) =>
+  String(v ?? '')
+    .trim()
+    .slice(0, max);
+const role = (id, name, permissions, color, position) => ({
+  id,
+  name,
+  permissions,
+  color,
+  colors: { primary_color: color, secondary_color: null, tertiary_color: null },
+  position,
+  hoist: !!position,
+  managed: false,
+  mentionable: true,
+  flags: 0
+});
+const user = (id, username, bot = false) => ({
+  id,
+  username,
+  bot,
+  avatar: null,
+  discriminator: '0',
+  global_name: null,
+  public_flags: 0
+});
+function guildModel(
+  { name = 'Orbit Lounge', count = 8, botName = 'ReelBot', guildId = GUILD, botId = BOT } = {},
+  dispatch = () => {}
+) {
+  const gid = guildId || GUILD,
+    bid = botId || BOT;
+  for (const id of [gid, bid])
+    if (
+      !/^\d{17,19}$/.test(id) ||
+      id === MOD ||
+      (BigInt(id) >= BigInt(idAt(0)) && BigInt(id) <= BigInt(idAt(2005)))
+    )
+      throw Error('Invalid or reserved server / bot ID');
+  if (gid === bid) throw Error('IDs must differ');
+  let last = 0n;
+  function snow() {
+    const base = (BigInt(Date.now()) - 1420070400000n) << 22n;
+    last = base > last ? base : last + 1n;
+    return String(last);
   }
-  return data;
-}
-
-function createSession(scenario, handler = createDemoHandler()) {
-  if (!scenarios.includes(scenario) || typeof handler !== 'function')
-    throw Error('Invalid session');
-  const steps = [];
-  let busy = false;
-  return {
-    async send(kind, actor = 0, value = '') {
-      if (busy) throw Error('Await the previous interaction first');
-      if (steps.length >= limit) throw Error('Reel full. Export and reset to continue.');
-      const action = { kind, actor, value };
-      validateAction(scenario, action);
-      const user = actors[actor];
-      const command = commands.includes(kind);
-      const modal = forms.includes(kind);
-      const memberEvent = ['join', 'leave'].includes(kind);
-      let output;
-      const respond = (data, type) => {
-        if (output) throw Error('Already acknowledged');
-        const payload = typeof data === 'string' ? { content: data } : data;
-        if (typeof payload?.content !== 'string') throw Error('Expected text content');
-        output = {
-          type,
-          content: payload.content,
-          ephemeral: Boolean(payload.ephemeral),
-          buttons: [...(payload.buttons ?? [])]
+  const bot = user(bid, clean(botName) || 'ReelBot', true);
+  const state = {
+    id: gid,
+    bot,
+    name: clean(name) || 'Orbit Lounge',
+    owner_id: idAt(2),
+    channels: [],
+    members: [],
+    bans: [],
+    roles: [role(gid, '@everyone', BASIC, 0, 0), role(MOD, 'Moderators', ALL, 0x50cba0, 1)],
+    messages: [],
+    commands: [],
+    modals: {},
+    logs: [],
+    voice_states: [],
+    revision: 0
+  };
+  function emit(type, data) {
+    state.revision++;
+    dispatch(type, data);
+  }
+  function log(text) {
+    state.logs.push(clean(text, 1000));
+    if (state.logs.length > 150) state.logs.shift();
+    state.revision++;
+  }
+  function getMember(id) {
+    return state.members.find((m) => m.user.id === id);
+  }
+  function getChannel(id) {
+    return state.channels.find((c) => c.id === id);
+  }
+  function must(v, msg = 'Not found') {
+    if (!v) throw Error(msg);
+    return v;
+  }
+  function makeMember(u, roles = []) {
+    return {
+      user: u,
+      roles,
+      joined_at: now(),
+      nick: null,
+      deaf: false,
+      mute: false,
+      flags: 0,
+      pending: false,
+      communication_disabled_until: null
+    };
+  }
+  const n = Math.min(1000, Math.max(1, Math.floor(Number(count) || 8)));
+  for (let i = 0; i < n; i++)
+    state.members.push(
+      makeMember(user(idAt(i), seedNames[i] || 'Member ' + (i + 1)), i === 2 ? [MOD] : [])
+    );
+  if (n < 3) state.owner_id = idAt(0);
+  state.members.push(makeMember(bot, [MOD]));
+  function addMember(username, id = snow()) {
+    must(state.members.length <= 1000, 'Limit of 1,000 members');
+    must(!getMember(id) && !state.bans.some((b) => b.user.id === id), 'Member exists or is banned');
+    const name = clean(username, 32) || 'Member ' + state.members.length;
+    must(
+      !state.members.some((m) => m.user.username.toLowerCase() === name.toLowerCase()),
+      'Username already exists'
+    );
+    const member = makeMember(user(id, name));
+    state.members.splice(state.members.length - 1, 0, member);
+    emit('GUILD_MEMBER_ADD', { guild_id: gid, ...member });
+    return member;
+  }
+  function remove(id, ban = false, reason = null) {
+    const m = must(getMember(id), 'Unknown member');
+    must(id !== state.owner_id && id !== bid, 'The owner and runner cannot be removed');
+    if (state.voice_states.some((v) => v.user_id === id)) voice(id, null);
+    state.members.splice(state.members.indexOf(m), 1);
+    if (ban) {
+      state.bans.push({ user: m.user, reason });
+      emit('GUILD_BAN_ADD', { guild_id: gid, user: m.user });
+    }
+    delete state.modals[id];
+    emit('GUILD_MEMBER_REMOVE', { guild_id: gid, user: m.user });
+    log((ban ? 'Banned ' : 'Removed ') + m.user.username);
+  }
+  function unban(id) {
+    const b = must(state.bans.find((b) => b.user.id === id));
+    state.bans.splice(state.bans.indexOf(b), 1);
+    emit('GUILD_BAN_REMOVE', { guild_id: gid, user: b.user });
+  }
+  function editMember(id, body) {
+    const m = must(getMember(id));
+    if (Array.isArray(body.roles))
+      m.roles = [
+        ...new Set(body.roles.filter((r) => state.roles.some((o) => o.id === r && r !== gid)))
+      ];
+    for (const k of ['nick', 'communication_disabled_until', 'mute', 'deaf'])
+      if (k in body) m[k] = body[k];
+    emit('GUILD_MEMBER_UPDATE', { guild_id: gid, ...m });
+    return m;
+  }
+  function voice(id, channel_id) {
+    const member = must(getMember(id));
+    if (channel_id) must([2, 13].includes(getChannel(channel_id)?.type), 'Select a voice channel');
+    const v = {
+      guild_id: gid,
+      channel_id,
+      user_id: id,
+      session_id: 'voice-' + id,
+      member,
+      deaf: false,
+      mute: false,
+      self_deaf: false,
+      self_mute: false,
+      self_video: false,
+      suppress: false,
+      request_to_speak_timestamp: null
+    };
+    state.voice_states = state.voice_states.filter((v) => v.user_id !== id);
+    if (channel_id) state.voice_states.push(v);
+    emit('VOICE_STATE_UPDATE', v);
+  }
+  function addRole(body) {
+    const r = role(
+      snow(),
+      clean(body.name) || 'new role',
+      String(body.permissions || 0),
+      Number(body.colors?.primary_color ?? body.color) || 0,
+      state.roles.length
+    );
+    state.roles.push(r);
+    emit('GUILD_ROLE_CREATE', { guild_id: gid, role: r });
+    return r;
+  }
+  function addChannel(body, silent = false) {
+    const type = Number(body.type ?? 0);
+    must([0, 2, 4, 5, 13, 15].includes(type), 'Channel type not supported');
+    const c = {
+      id: silent ? idAt(2000 + state.channels.length) : snow(),
+      guild_id: gid,
+      name: clean(body.name, 100) || 'new-channel',
+      type,
+      position: state.channels.length,
+      parent_id: body.parent_id ?? null,
+      topic: body.topic ?? null,
+      nsfw: false,
+      permission_overwrites: body.permission_overwrites || [],
+      rate_limit_per_user: 0,
+      last_message_id: null,
+      bitrate: 64000,
+      user_limit: 0,
+      flags: 0
+    };
+    state.channels.push(c);
+    if (!silent) emit('CHANNEL_CREATE', c);
+    return c;
+  }
+  for (const name of ['general', 'bot-testing', 'support', 'announcements'])
+    addChannel({ name }, true);
+  for (const name of ['Lounge', 'Gaming']) addChannel({ name, type: 2 }, true);
+  function dropChannel(id) {
+    const c = must(getChannel(id));
+    state.channels.splice(state.channels.indexOf(c), 1);
+    for (const sub of state.channels) if (sub.parent_id === id) sub.parent_id = null;
+    for (const v of state.voice_states.filter((v) => v.channel_id === id)) voice(v.user_id, null);
+    state.messages = state.messages.filter((m) => m.channel_id !== id);
+    emit('CHANNEL_DELETE', c);
+    return c;
+  }
+  function permissions(id, c) {
+    return permissionsFor(state, id, c);
+  }
+  function guild() {
+    return {
+      id: gid,
+      name: state.name,
+      owner_id: state.owner_id,
+      icon: null,
+      banner: null,
+      splash: null,
+      description: null,
+      afk_channel_id: null,
+      afk_timeout: 300,
+      features: [],
+      roles: state.roles,
+      emojis: [],
+      stickers: [],
+      member_count: state.members.length,
+      members: state.members,
+      channels: state.channels.filter((c) => c.type !== 1),
+      threads: [],
+      voice_states: state.voice_states,
+      presences: [],
+      unavailable: false,
+      joined_at: now(),
+      large: false,
+      verification_level: 0,
+      explicit_content_filter: 0,
+      default_message_notifications: 0,
+      mfa_level: 0,
+      premium_tier: 0,
+      preferred_locale: 'en-US',
+      system_channel_id: null,
+      system_channel_flags: 0,
+      nsfw_level: 0,
+      max_members: 1001,
+      stage_instances: [],
+      guild_scheduled_events: []
+    };
+  }
+  function message(cid, uid, body = {}, silent = false) {
+    const c = must(getChannel(cid), 'Unknown channel'),
+      member = must(getMember(uid), 'Unknown member');
+    const content = String(body.content ?? '').slice(0, 4000);
+    const mentions = [...new Set([...content.matchAll(/<@!?(\d+)>/g)].map((m) => m[1]))]
+      .map((id) => getMember(id))
+      .filter(Boolean)
+      .map((m) => ({ ...m.user, member: m }));
+    const msg = {
+      id: snow(),
+      channel_id: cid,
+      ...(c.type === 1 ? {} : { guild_id: gid, member: { ...member } }),
+      author: member.user,
+      content,
+      timestamp: now(),
+      edited_timestamp: null,
+      tts: false,
+      mention_everyone: false,
+      mentions,
+      mention_roles: [],
+      attachments: [],
+      embeds: body.embeds || [],
+      pinned: false,
+      type: 0,
+      flags: body.flags || 0,
+      components: body.components || [],
+      message_reference: body.message_reference,
+      privateTo: body.privateTo || null
+    };
+    if (body.message_reference?.message_id) {
+      const ref = state.messages.find((x) => x.id === body.message_reference.message_id);
+      if (ref) {
+        msg.referenced_message = { ...ref, referenced_message: undefined };
+        msg.type = 19;
+      }
+    }
+    state.messages.push(msg);
+    if (state.messages.length > 500) state.messages.shift();
+    if (!silent && !msg.privateTo) {
+      c.last_message_id = msg.id;
+      emit('MESSAGE_CREATE', msg);
+    } else state.revision++;
+    return msg;
+  }
+  function updateMessage(m, body) {
+    for (const key of ['content', 'embeds', 'components', 'flags'])
+      if (key in body) m[key] = body[key];
+    m.edited_timestamp = now();
+    if (!m.privateTo) emit('MESSAGE_UPDATE', m);
+    else state.revision++;
+    return m;
+  }
+  function deleteMessage(m) {
+    must(state.messages.includes(m), 'Unknown message');
+    state.messages.splice(state.messages.indexOf(m), 1);
+    emit('MESSAGE_DELETE', { id: m.id, guild_id: gid, channel_id: m.channel_id });
+  }
+  const interactions = new Map();
+  function interact(uid, cid, type, data, msg) {
+    const m = must(getMember(uid)),
+      channel = must(getChannel(cid)),
+      id = snow();
+    const token = 'reel_' + id;
+    const event = {
+      id,
+      application_id: bid,
+      type,
+      data,
+      channel_id: cid,
+      guild_id: gid,
+      member: { ...m, permissions: String(permissions(uid, channel)) },
+      channel,
+      locale: 'en-US',
+      guild_locale: 'en-US',
+      version: 1,
+      token,
+      app_permissions: ALL,
+      context: 0,
+      authorizing_integration_owners: { 0: gid },
+      entitlements: [],
+      attachment_size_limit: 10485760,
+      message: msg
+    };
+    interactions.set(token, { id, uid, cid, msg });
+    if (interactions.size > 500) interactions.delete(interactions.keys().next().value);
+    log('Interaction • ' + (data.name || data.custom_id));
+    emit('INTERACTION_CREATE', event);
+    return event;
+  }
+  function respond(ctx, type, body = {}) {
+    if (type === 9) {
+      state.modals[ctx.uid] = { ...body, channel_id: ctx.cid };
+      state.revision++;
+      return;
+    }
+    if (type === 6) {
+      ctx.original = ctx.msg;
+      return;
+    }
+    if (type === 5) {
+      ctx.deferred = true;
+      ctx.flags = body.flags;
+      return;
+    }
+    if (type === 7 && ctx.msg) ctx.original = updateMessage(ctx.msg, body);
+    else if (type === 4) {
+      const flags = body.flags ?? ctx.flags ?? 0;
+      ctx.original = message(ctx.cid, bid, {
+        ...body,
+        flags,
+        privateTo: flags & 64 ? ctx.uid : null
+      });
+    } else throw Error('Unsupported callback type ' + type);
+    return ctx.original;
+  }
+  function input(a, example = false) {
+    const { kind, uid, cid, value } = a;
+    if (kind === 'rename') {
+      state.name = must(clean(value), 'Enter a name');
+      emit('GUILD_UPDATE', guild());
+      return;
+    }
+    if (kind === 'add') return addMember(value);
+    if (kind === 'joinAgain') {
+      const b = must(state.bans.find((b) => b.user.id === value));
+      must(
+        state.members.length <= 1000 &&
+          !state.members.some(
+            (m) => m.user.username.toLowerCase() === b.user.username.toLowerCase()
+          ),
+        'No space or name is taken'
+      );
+      unban(value);
+      return addMember(b.user.username, value);
+    }
+    if (kind === 'unban') return unban(value);
+    if (kind === 'ban' || kind === 'kick') return remove(value, kind === 'ban');
+    if (kind === 'role') return editMember(value, { roles: a.roles });
+    if (kind === 'newRole') return addRole({ name: value, color: 0x39a6ed });
+    if (kind === 'voice') return voice(uid, value || null);
+    if (kind === 'newChannel')
+      return addChannel({ name: value, type: a.type, parent_id: a.parent || null });
+    if (kind === 'deleteChannel') return dropChannel(cid);
+    if (kind === 'dismiss') {
+      delete state.modals[uid];
+      state.revision++;
+      return;
+    }
+    const c = must(getChannel(cid), 'Choose a text channel'),
+      m = must(getMember(uid));
+    must((permissions(uid, c) & 1024n) !== 0n, 'Missing ViewChannel');
+    if (['edit', 'delete', 'react'].includes(kind)) {
+      const msg = must(
+        state.messages.find(
+          (x) => x.id === a.mid && x.channel_id === cid && (!x.privateTo || x.privateTo === uid)
+        ),
+        'Message unavailable'
+      );
+      if (kind === 'react') {
+        must(!msg.privateTo && permissions(uid, c) & 64n, 'Reactions unavailable');
+        const name = must(clean(value, 32)),
+          emoji = { name, id: null };
+        msg.reactions ??= [];
+        let r = msg.reactions.find((r) => r.emoji.name === name);
+        if (!r) {
+          r = { emoji, count: 0, me: false, users: [] };
+          msg.reactions.push(r);
+        }
+        r.users ??= [];
+        const already = r.users.includes(uid);
+        if (already) r.users.splice(r.users.indexOf(uid), 1);
+        else r.users.push(uid);
+        r.count = r.users.length + Number(r.me);
+        if (!r.count) msg.reactions.splice(msg.reactions.indexOf(r), 1);
+        emit(already ? 'MESSAGE_REACTION_REMOVE' : 'MESSAGE_REACTION_ADD', {
+          channel_id: cid,
+          message_id: msg.id,
+          user_id: uid,
+          guild_id: gid,
+          emoji,
+          member: m
+        });
+        return;
+      }
+      if (kind === 'delete') {
+        must(msg.author.id === uid || permissions(uid, c) & 8192n, 'Missing ManageMessages');
+        return deleteMessage(msg);
+      }
+      must(msg.author.id === uid && permissions(uid, c) & 2048n, 'Edit your own messages only');
+      return updateMessage(msg, { content: must(clean(value, 2000), 'Empty message') });
+    }
+    let event;
+    if (kind === 'send') {
+      const text = must(clean(value, 2000), 'Empty message');
+      must((permissions(uid, c) & 2048n) !== 0n, 'Missing SendMessages');
+      if (!text.startsWith('/')) {
+        message(cid, uid, { content: text });
+        if (example) demo(text, uid, cid);
+        return;
+      }
+      const [name, ...args] = text.slice(1).split(/\s+/);
+      const cmd = state.commands.find((cmd) => cmd.name === name);
+      let spec = cmd?.options || [];
+      const resolved = { users: {}, members: {}, channels: {}, roles: {} };
+      const parse = (options) => {
+        if ([1, 2].includes(options[0]?.type)) {
+          const sub = must(
+            options.find((s) => s.name === args[0]),
+            'Choose a subcommand'
+          );
+          args.shift();
+          return [{ type: sub.type, name: sub.name, options: parse(sub.options || []) }];
+        }
+        if (!options.length && args.length)
+          return args.map((v, i) => ({ name: 'arg' + (i + 1), type: 3, value: v }));
+        const values = [];
+        for (const [i, o] of options.entries()) {
+          if (!args.length) {
+            must(!o.required, 'Missing ' + o.name);
+            continue;
+          }
+          let v =
+            o.type === 3 && i === options.length - 1 ? args.splice(0).join(' ') : args.shift();
+          if (v.startsWith(o.name + ':')) v = v.slice(o.name.length + 1);
+          if ([4, 10].includes(o.type)) {
+            v = Number(v);
+            must(Number.isFinite(v), 'Enter a number');
+          }
+          if (o.type === 5) v = v === 'true';
+          if ([6, 9].includes(o.type)) {
+            const obj = must(
+              getMember(v.replace(/\D/g, '')) ||
+                state.members.find(
+                  (x) => x.user.username.toLowerCase() === v.replace(/^@/, '').toLowerCase()
+                ),
+              'Unknown user'
+            );
+            v = obj.user.id;
+            resolved.users[v] = obj.user;
+            resolved.members[v] = obj;
+          }
+          if (o.type === 7) {
+            const ch = must(
+              getChannel(v.replace(/\D/g, '')) ||
+                state.channels.find((x) => x.name === v.replace(/^#/, '')),
+              'Unknown channel'
+            );
+            v = ch.id;
+            resolved.channels[v] = ch;
+          }
+          if (o.type === 8) {
+            const r = must(
+              state.roles.find((r) => r.id === v.replace(/\D/g, '') || r.name === v),
+              'Unknown role'
+            );
+            v = r.id;
+            resolved.roles[v] = r;
+          }
+          values.push({ name: o.name, type: o.type, value: v });
+        }
+        return values;
+      };
+      const options = parse(spec);
+      message(cid, uid, { content: text, privateTo: uid }, true);
+      if (example) return demo(text, uid, cid);
+      event = interact(uid, cid, 2, { id: cmd?.id || snow(), name, type: 1, options, resolved });
+    } else if (kind === 'click') {
+      const msg = must(
+        state.messages.find(
+          (x) => x.id === a.mid && x.channel_id === cid && (!x.privateTo || x.privateTo === uid)
+        ),
+        'Message unavailable'
+      );
+      const component = must(
+        msg.components
+          .flatMap((r) => r.components || [])
+          .find((b) => b.custom_id === value && !b.disabled),
+        'Unknown component'
+      );
+      if (example) return demo(value, uid, cid);
+      const resolved = { users: {}, members: {}, roles: {}, channels: {} };
+      for (const id of a.values || []) {
+        if ([5, 7].includes(component.type) && getMember(id)) {
+          resolved.members[id] = getMember(id);
+          resolved.users[id] = getMember(id).user;
+        }
+        if ([6, 7].includes(component.type) && state.roles.some((r) => r.id === id))
+          resolved.roles[id] = state.roles.find((r) => r.id === id);
+        if (component.type === 8) resolved.channels[id] = must(getChannel(id));
+      }
+      event = interact(
+        uid,
+        cid,
+        3,
+        { custom_id: value, component_type: component.type, values: a.values, resolved },
+        msg
+      );
+    } else if (kind === 'submit') {
+      const form = must(state.modals[uid]);
+      delete state.modals[uid];
+      const components = form.components.map((r) => {
+        const f = r.components?.[0] || r.component;
+        return {
+          type: 1,
+          components: [
+            { type: 4, custom_id: f.custom_id, value: String(a.values[f.custom_id] ?? '') }
+          ]
         };
-      };
-      const interaction = {
-        id: String(steps.length + 1),
-        guildId: '20001',
-        channelId: '3000' + scenarios.indexOf(scenario),
-        user: { id: user.id, username: user.name },
-        role: user.role,
-        event: memberEvent
-          ? kind === 'join'
-            ? 'guildMemberAdd'
-            : 'guildMemberRemove'
-          : 'interactionCreate',
-        commandName: command ? kind : undefined,
-        customId: command || memberEvent ? undefined : kind,
-        isChatInputCommand: () => command,
-        isButton: () => !command && !modal && !memberEvent,
-        isModalSubmit: () => modal,
-        memberPermissions: {
-          has: (flag) => user.role === 'Moderator' && flag === 'ManageMessages'
-        },
-        options: {
-          getInteger: (key) => (kind === 'purge' && key === 'amount' ? Number(value) : null)
-        },
-        fields: { getTextInputValue: (key) => (modal && key === 'subject' ? value : '') },
-        reply: (data) => respond(data, 'reply'),
-        showModal: (data) => respond(data, 'modal')
-      };
-      busy = true;
-      try {
-        await handler(interaction);
-        if (!output) throw Error('No response to ' + kind);
-        const step = { action, expect: output };
-        steps.push(step);
-        return structuredClone(step);
-      } finally {
-        busy = false;
-      }
-    },
-    snapshot() {
-      return structuredClone({ version: 1, scenario, steps });
+      });
+      event = interact(uid, form.channel_id, 5, { custom_id: form.custom_id, components });
+    } else throw Error('Unknown event');
+    return event;
+  }
+  const buttons = (custom_id, label, style = 2) => [
+    { type: 1, components: [{ type: 2, style, custom_id, label }] }
+  ];
+  const tickets = new Map();
+  function demo(text, uid, cid) {
+    const m = getMember(uid);
+    const say = (content, components = [], privateTo = null) =>
+      message(cid, bid, { content, components, privateTo });
+    if (text === '/ticket' || text === '!ticket')
+      return say(
+        'How can we help? Open a private support channel.',
+        buttons('new-ticket', 'Open ticket', 3)
+      );
+    if (text === 'new-ticket') {
+      const prev = state.channels.find((c) => tickets.get(c.id) === uid);
+      if (prev) return say('You already have a ticket in #' + prev.name, [], uid);
+      const ch = addChannel({
+        name: 'ticket-' + m.user.username.toLowerCase().replace(/\s+/g, '-'),
+        permission_overwrites: [
+          { id: gid, type: 0, deny: '1024', allow: '0' },
+          { id: uid, type: 1, allow: '1024', deny: '0' }
+        ]
+      });
+      tickets.set(ch.id, uid);
+      message(ch.id, bid, {
+        content: 'Welcome, ' + m.user.username + '. Describe the problem here.',
+        components: buttons('close-ticket', 'Close ticket', 4)
+      });
+      say('Ticket created in #' + ch.name, [], uid);
+      return;
     }
+    if (text === 'close-ticket' && tickets.has(cid)) {
+      if (tickets.get(cid) !== uid && !(permissions(uid, getChannel(cid)) & 8n))
+        return say('Permission denied.', [], uid);
+      tickets.delete(cid);
+      dropChannel(cid);
+      return;
+    }
+    if (text === '/ping' || text === '!ping')
+      return say('Pong! This reply came from the offline demo.');
+    if (text.startsWith('/ban ')) {
+      const target = state.members.find(
+        (x) =>
+          x.user.username.toLowerCase() === text.slice(5).replace(/^@/, '').toLowerCase() ||
+          x.user.id === text.slice(5).replace(/\D/g, '')
+      );
+      if (!(permissions(uid, getChannel(cid)) & 4n))
+        return say('Missing permission: BanMembers.', [], uid);
+      if (!target || target.user.id === uid) return say('Choose a different member.', [], uid);
+      remove(target.user.id, true);
+      return say(target.user.username + ' was banned.');
+    }
+    if (text.startsWith('/')) say('Try /ticket, /ping or /ban @Leo as Sam.', [], uid);
+  }
+  return {
+    state,
+    guild,
+    permissions,
+    input,
+    emit,
+    interact,
+    interactions,
+    respond,
+    addRole,
+    voice,
+    getMember,
+    getChannel,
+    editMember,
+    addChannel,
+    dropChannel,
+    remove,
+    unban,
+    message,
+    updateMessage,
+    deleteMessage,
+    log,
+    snow,
+    must
   };
+}
+function permissionsFor(state, id, c) {
+  const gid = state.id,
+    bid = state.bot.id;
+  if (c?.type === 1 && c.recipients?.[0]?.id !== id && id !== bid) return 0n;
+  const m = state.members.find((m) => m.user.id === id);
+  if (!m) return 0n;
+  const roles = state.roles.filter((r) => r.id === gid || m.roles.includes(r.id));
+  let p = roles.reduce((v, r) => v | BigInt(r.permissions), 0n);
+  if (id === state.owner_id || id === bid || p & 8n) return BigInt(ALL);
+  const ovs = c?.permission_overwrites || [];
+  for (const group of [
+    ovs.filter((o) => o.id === gid),
+    ovs.filter((o) => m.roles.includes(o.id)),
+    ovs.filter((o) => o.id === id)
+  ]) {
+    let allow = 0n,
+      deny = 0n;
+    for (const o of group) {
+      allow |= BigInt(o.allow || 0);
+      deny |= BigInt(o.deny || 0);
+    }
+    p = (p & ~deny) | allow;
+  }
+  if (Date.parse(m.communication_disabled_until) > Date.now()) p &= ~2048n;
+  return p;
 }
 
-function createDemoHandler() {
-  let owner = null;
-  const formsOpen = new Set(),
-    purge = new Map(),
-    members = new Map();
-  return async (i) => {
-    const id = i.user.id;
-    const say = (content, buttons = []) => i.reply({ content, buttons });
-    const deny = (content) => i.reply({ content, ephemeral: true });
-    if (i.event === 'guildMemberAdd') {
-      if (members.has(id)) return deny('Already in the server.');
-      members.set(id, false);
-      return say('Welcome, ' + i.user.username + '! Verify to unlock the member channels.', [
-        'verify'
-      ]);
-    }
-    if (i.event === 'guildMemberRemove')
-      return members.delete(id)
-        ? say(i.user.username + ' left the server.')
-        : deny('This user is not in the server.');
-    if (i.commandName === 'ticket')
-      return say('Need a hand? Open a private ticket and tell the team what happened.', ['open']);
-    if (i.commandName === 'purge') {
-      if (!i.memberPermissions.has('ManageMessages'))
-        return deny('Missing permission: ManageMessages.');
-      const n = i.options.getInteger('amount');
-      purge.set(id, n);
-      return say('Clear ' + n + ' simulated messages?', ['confirm', 'cancel']);
-    }
-    switch (i.customId) {
-      case 'open':
-        if (owner) return deny('A ticket is already open in this channel.');
-        formsOpen.add(id);
-        return i.showModal({ content: 'What do you need help with?' });
-      case 'submit':
-        if (!formsOpen.delete(id)) return deny('Open the ticket form first.');
-        if (owner) return deny('This channel already has a ticket.');
-        owner = id;
-        return say('Ticket opened • ' + i.fields.getTextInputValue('subject'), ['close']);
-      case 'close':
-        if (!owner) return deny('There is no active ticket.');
-        if (id !== owner && !i.memberPermissions.has('ManageMessages'))
-          return deny('Only the ticket owner or a moderator can close this ticket.');
-        owner = null;
-        return say('Ticket closed by ' + i.user.username + '.');
-      case 'verify':
-        if (!members.has(id)) return deny('Join the server first.');
-        if (members.get(id)) return deny('Already verified.');
-        members.set(id, true);
-        return say(i.user.username + ' is verified. Member channels unlocked.');
-      case 'cancel':
-      case 'confirm': {
-        if (!purge.has(id)) return deny('No pending action for this user.');
-        const count = purge.get(id);
-        purge.delete(id);
-        return say(
-          i.customId === 'cancel'
-            ? 'Purge cancelled.'
-            : 'Simulated clearing ' + count + ' messages.'
-        );
+function seedLobby(model) {
+  const s = model.state;
+  model.message(s.channels[0].id, s.bot.id, {
+    content: "Welcome! You're in a virtual Discord server.",
+    embeds: [
+      {
+        title: 'Support desk',
+        description:
+          'Open a private channel to talk with the support team. Switch members to test who can see your ticket.',
+        color: 0x41a5ef,
+        fields: [
+          { name: 'Status', value: '🟢  Available', inline: true },
+          { name: 'Team', value: 'Moderators', inline: true }
+        ]
       }
-      default:
-        throw Error('Unknown interaction');
-    }
-  };
-}
-async function replay(data, handler) {
-  const { scenario, steps } = validateReel(data);
-  const session = createSession(scenario, handler);
-  const results = [];
-  for (const { action, expect } of steps) {
-    const actual = (await session.send(action.kind, action.actor, action.value)).expect;
-    const pass =
-      ['type', 'content', 'ephemeral'].every((key) => actual[key] === expect[key]) &&
-      JSON.stringify(actual.buttons) === JSON.stringify(expect.buttons);
-    results.push({ action, pass, actual, expected: expect });
-  }
-  return results;
+    ],
+    components: [
+      {
+        type: 1,
+        components: [
+          {
+            type: 2,
+            style: 1,
+            custom_id: 'new-ticket',
+            label: 'Open ticket',
+            emoji: { name: '🎫' }
+          }
+        ]
+      }
+    ]
+  });
 }
 
 const $ = (id) => document.getElementById(id);
-const icons = {
-  support: 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4z M14 6v2m0 3v2m0 3v2',
-  moderation: 'M12 2 3 6v5q0 7 9 11 9-4 9-11V6z M8 12l3 3 5-6',
-  welcome:
-    'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2 M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0 M19 7v7m-3.5-3.5h7',
-  arrow: 'M12 20V4m-7 7 7-7 7 7',
-  reset: 'M3 4v6h6 M3 10a9 9 0 1 1 2 8',
-  activity: 'M2 12h5l3-9 4 18 3-9h5',
-  play: 'M6 4v16l14-8z',
-  upload: 'M12 16V3M7 8l5-5 5 5M3 15v6h18v-6',
-  download: 'M12 3v13m-5-5 5 5 5-5M3 15v6h18v-6',
-  copy: 'M8 8h12v13H8z M15 5V3H3v12h2',
-  ok: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12l3 3 5-6',
-  stop: 'M21 12a9 9 0 1 1-9-9 9 9 0 0 1 9 9 M8 12h8'
-};
-function icon(name, size = 17, cls = '') {
-  return (
-    '<svg aria-hidden="true" class="' +
-    cls +
-    '" width="' +
-    size +
-    '" height="' +
-    size +
-    '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' +
-    icons[name] +
-    '"/></svg>'
-  );
-}
 function face(index, size = 39) {
-  const color = ['#ffad8d', '#77dfc9', '#ffda84', '#b89aff'][index];
+  const color = ['#ffad8d', '#77dfc9', '#ffda84', '#56b6f6'][index];
   const shapes = [
     '<path d="M4 28V17L6 6l9 6h10l9-6 2 12v10" fill="#492b40"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#ffdfbc"/>',
     '<path d="M4 25q1-11 6-13Q6 3 12 3q5 0 5 8h6q0-8 6-8 5 0 2 10 6 5 5 14" fill="#23545b"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#acf3dc"/>',
     '<rect x="5" y="12" width="30" height="23" rx="10" fill="#fff0b7"/><path d="M4 16Q5 2 19 4q14-1 16 12H2" fill="#884c33"/><path d="M6 16h32" stroke="#4d3433" stroke-width="3"/>',
-    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#282344"/><path d="M20 10V5" stroke="#282344" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>'
+    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#153249"/><path d="M20 10V5" stroke="#153249" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>'
   ];
   return (
     '<svg aria-hidden="true" width="' +
@@ -1005,445 +1768,945 @@ function face(index, size = 39) {
     '"/>' +
     shapes[index] +
     '<path d="M14 21v3m12-3v3m-9 4q3 3 6 0" stroke="' +
-    (index === 3 ? '#deceff' : '#31233c') +
+    (index === 3 ? '#bdedff' : '#31233c') +
     '" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>'
   );
 }
-let imported = null;
+
+const paths = {
+  terminal: 'M3 4h18v16H3z M7 9l3 3-3 3m6 0h4',
+  help: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1',
+  bot: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M12 7V3H9M8 12v3m8-3v3M1 12v4m22-4v4',
+  plus: 'M5 12h14M12 5v14',
+  x: 'M5 5l14 14M19 5 5 19',
+  down: 'M6 9l6 6 6-6',
+  menu: 'M3 6h18M3 12h18M3 18h18',
+  hash: 'M10 3 6 21M18 3l-4 18M4 9h17M3 15h17',
+  users: 'M14 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 20v-1q0-5 8-5t8 5v1z M17 5q5 3 0 6M20 15q3 1 2 5',
+  search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
+  smile: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M8 9v1m8-1v1M8 15q4 4 8 0',
+  send: 'M3 3l19 9-19 9 3-9zM6 12h15',
+  sliders: 'M3 7h3m4 0h11M3 17h11m4 0h3M6 5h4v4H6zM14 15h4v4h-4z',
+  book: 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+  github:
+    'M9 21v-2q0-2 1-2.5C2 15 4 8 5.5 7Q5 5 6 3q1 0 4 1.5a9 9 0 0 1 4 0Q17 3 18 3q1 2 .5 4C20 8 22 15 14 16.5q1 .5 1 2.5v2M9 19q-4 1-5-1l-2-2',
+  sound: 'M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8M19 5q6 7 0 14',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+  folder: 'M2 6q0-2 2-2h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2zM3 10h18',
+  swap: 'M4 8h16l-4-4M20 16H4l4 4',
+  crown: 'M2 6l5 4 5-6 5 6 5-4-3 12H5zM6 21h12',
+  film: 'M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M17 9h4M3 15h4M17 15h4',
+  shield: 'M12 2 3 6v6q0 6 9 10 9-4 9-10V6zM8 12l3 3 5-6',
+  globe: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M3 12h18M12 3q8 9 0 18-8-9 0-18'
+};
+const icon = (name, size = 19) =>
+  `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+for (const el of document.querySelectorAll('[data-icon]'))
+  el.innerHTML = icon(el.dataset.icon, el.closest('.rail') ? 23 : 19);
+const html = (v) =>
+  String(v ?? '').replace(
+    /[&<>"']/g,
+    (x) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[x]
+  );
+const repo = 'https://github.com/h7jb/GuildReel';
+const key =
+  location.hostname === '127.0.0.1' && /^#[a-f0-9]{48}$/.test(location.hash)
+    ? location.hash.slice(1)
+    : '';
 let ar = false,
-  scene = 'support',
-  who = 0,
-  session,
-  steps = [],
-  select = 0,
-  results = [],
-  running = false,
-  timer,
-  payload;
-const words = {
-  local: ['Local only', 'محلي فقط'],
-  guide: ['Quick guide', 'دليل سريع'],
-  scenarios: ['Scenarios', 'السيناريوهات'],
-  actor: ['Act as', 'جرّب بحساب'],
-  note: ['Replays are tests.', 'كل تسجيل هو اختبار'],
-  tip: [
-    'Export a reel and run it against your own handler in Node.js.',
-    'صدّر التسجيل واختبر دالتك محليا باستخدام Node.js.'
-  ],
-  reset: ['Reset', 'إعادة ضبط'],
-  trace: ['Event log', 'سجل الأحداث'],
-  import: ['Import', 'استيراد'],
-  payload: ['Interaction', 'التفاعل'],
-  copy: ['Copy', 'نسخ'],
-  replay: ['Replay', 'إعادة تشغيل'],
-  save: ['Export', 'تصدير'],
-  support: ['Tickets', 'التذاكر'],
-  moderation: ['Moderation', 'الإشراف'],
-  welcome: ['Onboarding', 'الترحيب'],
-  supportTitle: ['Support desk', 'مكتب الدعم'],
-  moderationTitle: ['Permission check', 'فحص الصلاحيات'],
-  welcomeTitle: ['Welcome lounge', 'استقبال الأعضاء'],
-  supportHint: [
-    'Open a ticket as Mina. Switch to Leo and try to close it, then try again as a moderator.',
-    'افتح تذكرة باسم مينا. جرّب إغلاقها باسم ليو، ثم حاول بحساب المشرف.'
-  ],
-  moderationHint: [
-    'Mina cannot clear messages. Switch to Sam and run /purge 10 to test the moderator path.',
-    'مينا لا تملك صلاحية حذف الرسائل. اختر سام وجرّب أمر الحذف كمشرف.'
-  ],
-  welcomeHint: [
-    'Verify a new member. Try the same button twice, then leave and rejoin.',
-    'فعّل عضوية المستخدم. جرّب الزر مرتين، ثم غادر وارجع مجددا.'
-  ],
-  start: ['Simulation started', 'بداية المحاكاة'],
-  open: ['Open ticket', 'فتح تذكرة'],
-  submit: ['Submit ticket', 'إرسال التذكرة'],
-  close: ['Close ticket', 'إغلاق التذكرة'],
-  confirm: ['Confirm', 'تأكيد'],
-  cancel: ['Cancel', 'إلغاء'],
-  verify: ['Verify', 'تفعيل'],
-  join: ['Join server', 'دخول السيرفر'],
-  leave: ['Leave server', 'مغادرة السيرفر'],
-  subject: ['Ticket subject', 'عنوان التذكرة'],
-  private: ['Ephemeral reply', 'رد خاص'],
-  full: ['Export your reel and reset to continue.', 'صدّر التسجيل ثم أعد الضبط للمتابعة.'],
-  copied: ['Copied interaction', 'تم النسخ'],
-  bad: ['Try a command shown above.', 'جرّب أحد الأوامر المقترحة.'],
-  wipe: [
-    'Replace the current reel? Export first to keep it.',
-    'استبدال التسجيل الحالي؟ صدّره أولا للاحتفاظ به.'
-  ],
-  bot: ['Bot response', 'رد البوت'],
-  ticketTitle: ['Create a support ticket', 'فتح تذكرة دعم'],
-  match: ['matched', 'متطابقة'],
-  diff: ['response changed', 'تغيّر الرد'],
-  help: ['Run your first reel', 'جرّب تسجيلك الأول']
-};
-const t = (k) => words[k]?.[ar ? 1 : 0] ?? k;
-const esc = (x) =>
-  String(x)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-const label = (a) =>
-  ['ticket', 'purge'].includes(a.kind) ? '/' + a.kind + (a.value ? ' ' + a.value : '') : t(a.kind);
-const quick = {
-  support: ['/ticket'],
-  moderation: ['/purge 10', '/purge 50'],
-  welcome: ['/join', '/leave']
-};
-const first = {
-  support: ['ticket', 0, ''],
-  moderation: ['purge', 0, '10'],
-  welcome: ['join', 0, '']
-};
+  sim,
+  s,
+  epoch = -1,
+  revision = -1,
+  status,
+  projectName,
+  uid,
+  cid,
+  toastTimer,
+  modalId,
+  lastDir = '',
+  lastEntry = '';
+const tr = (en, arabic) => (ar ? arabic : en);
+const main = document.querySelector('main'),
+  dialog = $('dialog'),
+  draft = $('draft'),
+  stream = $('stream');
+const closed = new Set(),
+  unread = new Set();
+const member = (id) => s.members.find((m) => m.user.id === id);
+const channel = (id) => s.channels.find((c) => c.id === id);
+const titleOf = (m) => m?.nick || m?.user.username;
+const visible = (c) => !!(permissionsFor(s, uid, c) & 1024n);
+const texts = () => s.channels.filter((c) => ![2, 4, 13].includes(c.type) && visible(c));
+const playing = () => ['online', 'starting', 'disconnected'].includes(status);
+const settings = () => ({
+  name: s.name,
+  count: s.members.length - 1,
+  botName: s.bot.username,
+  guildId: s.id,
+  botId: s.bot.id
+});
 function toast(message) {
-  clearTimeout(timer);
+  clearTimeout(toastTimer);
   $('toast').textContent = message;
   $('toast').hidden = false;
-  timer = setTimeout(() => ($('toast').hidden = true), 3200);
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 3500);
 }
-function sidebar() {
-  $('scenarios').innerHTML = scenarios
-    .map(
-      (s) =>
-        '<button class="' +
-        (scene === s ? 'chosen' : '') +
-        '" data-s="' +
-        s +
-        '" aria-pressed="' +
-        (scene === s) +
-        '">' +
-        icon(s, 20) +
-        t(s) +
-        '</button>'
-    )
-    .join('');
-  $('actors').innerHTML = actors
-    .map(
-      (u, i) =>
-        '<button class="person" data-user="' +
-        i +
-        '" aria-pressed="' +
-        (i === who) +
-        '">' +
-        face(i, 34) +
-        '<span>' +
-        u.name +
-        '<small>' +
-        (ar ? (i === 2 ? 'مشرف' : 'عضو') : u.role) +
-        '</small></span></button>'
-    )
-    .join('');
-  $('face').innerHTML = face(who, 30);
-  $('input').placeholder = (ar ? 'جرّب ' : 'Try ') + quick[scene][0] + ' · ' + actors[who].name;
-  $('quick').innerHTML = quick[scene]
-    .map((k) => '<button dir="ltr" data-command="' + k + '">' + k + '</button>')
-    .join('');
+function failed(e) {
+  if (dialog.open && $('err')) $('err').textContent = e.message;
+  else toast(e.message);
 }
-function draw(scroll = true) {
-  document.documentElement.lang = ar ? 'ar' : 'en';
-  document.documentElement.dir = ar ? 'rtl' : 'ltr';
-  document.querySelectorAll('[data-t]').forEach((el) => (el.textContent = t(el.dataset.t)));
-  document
-    .querySelectorAll('[data-ico]')
-    .forEach((el) => (el.innerHTML = icon(el.dataset.ico) + esc(el.textContent)));
-  $('lang').textContent = ar ? 'English' : 'العربية';
-  $('room').textContent = { support: 'support', moderation: 'mod-tools', welcome: 'welcome' }[
-    scene
+async function request(path, body = {}) {
+  const r = await fetch('/' + path, {
+    method: 'POST',
+    headers: { 'X-GuildReel': key, 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (r.status === 204) return;
+  const data = await r.json();
+  if (!r.ok) throw Error(data.message);
+  return data;
+}
+function apply(snapshot) {
+  if (
+    !snapshot ||
+    snapshot.epoch < epoch ||
+    (snapshot.epoch === epoch && snapshot.data.revision < revision)
+  )
+    return;
+  const fresh = epoch !== snapshot.epoch;
+  if (fresh) {
+    uid = cid = null;
+    closed.clear();
+    unread.clear();
+    modalId = null;
+    draft.value = '';
+    $('search').value = '';
+  } else {
+    for (const c of snapshot.data.channels)
+      if (c.id !== cid && (!channel(c.id) || channel(c.id)?.last_message_id !== c.last_message_id))
+        unread.add(c.id);
+  }
+  const prev = status;
+  ({ epoch, data: s, status, project: projectName } = snapshot);
+
+  revision = s.revision;
+  if (status === 'exited' && prev !== status) {
+    $('console').hidden = false;
+    toast(tr('Project stopped. Check the console.', 'توقف المشروع. راجع السجل.'));
+  }
+  render(fresh);
+}
+function demo(config) {
+  sim = guildModel(config);
+  seedLobby(sim);
+  apply({ data: sim.state, epoch: epoch + 1, status: 'demo', project: null });
+}
+async function act(kind, value, other = {}) {
+  const action = { kind, value, uid, cid, ...other };
+  if (key) apply(await request('input', { action, epoch }));
+  else {
+    const prev = new Set(s.channels.map((c) => c.id));
+    sim.input(action, true);
+    for (const c of s.channels) if (!prev.has(c.id)) unread.add(c.id);
+    render();
+  }
+}
+async function sync() {
+  try {
+    apply(await request('snapshot', { since: epoch + ':' + revision }));
+  } catch (e) {
+    toast(
+      tr('Local server unavailable. Check the terminal.', 'تأكد أن التطبيق المحلي لا يزال يعمل.')
+    );
+  }
+  setTimeout(sync, document.hidden ? 1500 : 380);
+}
+function avatar(user, size = 35) {
+  const n = seedNames.indexOf(user.username);
+  if (user.bot || (n >= 0 && n < 3)) return face(user.bot ? 3 : n, size);
+  const bg = ['#a95648', '#286da3', '#357f70', '#996230', '#b34e68', '#29788b'][
+    Number(user.id.slice(-3)) % 6
   ];
-  sidebar();
-  let html =
-    '<div class="intro">' +
-    icon(scene, 56) +
-    '<h1>' +
-    t(scene + 'Title') +
-    '</h1><p>' +
-    t(scene + 'Hint') +
-    '</p></div><div class="divider">' +
-    t('start') +
-    '</div>';
-  const line = (id, n, content) =>
-    '<div class="line">' +
-    face(id) +
-    '<div><div class="by">' +
-    (id === 3 ? 'ReelBot <em>BOT</em>' : actors[id].name) +
-    '<small>#' +
-    String(n + 1).padStart(2, '0') +
-    '</small></div>' +
-    content +
-    '</div></div>';
-  steps.forEach(({ action: a, expect: e }, n) => {
-    html += line(a.actor, n, '<span class="cmd">' + esc(label(a)) + '</span>');
-    const pending = e.type === 'modal' && n === steps.length - 1 && a.actor === who && !running;
-    const buttons = e.buttons
-      .map(
-        (k) =>
-          '<button class="' +
-          (k === 'cancel' ? '' : 'primary') +
-          '" data-do="' +
-          k +
-          '">' +
-          (k === 'open' ? icon('support') : '') +
-          t(k) +
-          '</button>'
-      )
-      .join('');
-    html += line(
-      3,
-      n,
-      '<div class="bubble ' +
-        (e.ephemeral ? 'deny' : '') +
-        '">' +
-        (e.ephemeral
-          ? '<small>' + t('private') + '</small><br>'
-          : a.kind === 'ticket'
-            ? '<strong>' + t('ticketTitle') + '</strong>'
-            : '') +
-        '<span dir="auto">' +
-        esc(e.content) +
+  return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg}"/><text x="20" y="26" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">${html([...user.username][0]?.toUpperCase())}</text></svg>`;
+}
+const portrait = (u) =>
+  `<span class="portrait ${u.bot && status !== 'online' && status !== 'demo' ? 'off' : ''}">${avatar(u)}</span>`;
+function tint(m) {
+  const r = s.roles
+    .filter((r) => m?.roles.includes(r.id) && r.color)
+    .sort((a, b) => b.position - a.position)[0];
+  return m?.user.bot ? '#66bfff' : r ? color(r.color) : '';
+}
+const color = (n) => '#' + (Number(n) & 0xffffff).toString(16).padStart(6, '0');
+const button = (act, label, id = '', cls = 'plain') =>
+  `<button type="button" class="${cls}" data-act="${act}" data-id="${html(id)}">${label}</button>`;
+function person(m) {
+  const u = m.user;
+  return button(
+    u.bot ? 'bot' : 'person',
+    `${portrait(u)}<span style="color:${tint(m)}">${html(titleOf(m))}</span>${u.id === s.owner_id ? '<i style="color:#ffca65">' + icon('crown', 15) + '</i>' : ''}${u.bot ? '<span class="badge">APP</span>' : ''}${uid === u.id ? '<span class="me">' + tr('YOU', 'أنت') + '</span>' : ''}`,
+    u.id,
+    'person'
+  );
+}
+const appStatus = () =>
+  ({
+    demo: tr('Built-in demo', 'بوت تجريبي'),
+    online: tr('Online', 'متصل'),
+    starting: tr('Starting…', 'جاري التشغيل'),
+    disconnected: tr('Reconnecting', 'إعادة الاتصال'),
+    exited: tr('Exited', 'توقف'),
+    stopped: tr('Stopped', 'متوقف')
+  })[status];
+function group(id, title, items, voice = false) {
+  return (
+    `<div class="group">${button('toggle', icon('down', 14) + ' ' + html(title), id, '')}<button data-act="addChannel" data-id="${html(id)}" title="${tr('Create channel', 'إنشاء قناة')}">${icon('plus', 17)}</button></div>` +
+    (closed.has(id)
+      ? ''
+      : items
+          .map((c) => {
+            const v = [2, 13].includes(c.type),
+              who = s.voice_states.filter((x) => x.channel_id === c.id);
+            return (
+              button(
+                v ? 'voice' : 'channel',
+                icon(
+                  v
+                    ? 'sound'
+                    : c.permission_overwrites?.some((o) => BigInt(o.deny || 0) & 1024n)
+                      ? 'lock'
+                      : 'hash',
+                  21
+                ) +
+                  '<span>' +
+                  html(c.name) +
+                  '</span>',
+                c.id,
+                'item ' + (cid === c.id ? 'active' : unread.has(c.id) ? 'new' : '')
+              ) +
+              who
+                .map((v) => `<small class="voice">${html(titleOf(member(v.user_id)))}</small>`)
+                .join('')
+            );
+          })
+          .join(''))
+  );
+}
+function panels() {
+  const me = member(uid),
+    view = s.channels.filter(visible);
+  $('guild').textContent = s.name;
+  $('location').innerHTML =
+    icon(key ? 'terminal' : 'globe', 15) + '<span>' + html(s.name) + '</span>';
+  const cats = view.filter((c) => c.type === 4),
+    roots = view.filter((c) => !cats.some((k) => k.id === c.parent_id));
+  let items =
+    button(
+      'commands',
+      icon('terminal') + '<span>' + tr('Commands', 'الأوامر') + '</span><small>/</small>',
+      '',
+      'item top'
+    ) +
+    button(
+      'bans',
+      icon('shield') +
+        '<span>' +
+        tr('Moderation', 'الإشراف') +
         '</span>' +
-        (buttons ? '<div>' + buttons + '</div>' : '') +
-        (pending
-          ? '<form id="subject"><input name="value" placeholder="' +
-            t('subject') +
-            '" required maxlength="120" aria-label="' +
-            t('subject') +
-            '"><button class="primary">' +
-            t('submit') +
-            '</button></form>'
+        (s.bans.length ? '<small>' + s.bans.length + '</small>' : ''),
+      '',
+      'item top'
+    );
+  items += group(
+    'text',
+    tr('Text Channels', 'القنوات النصية'),
+    roots.filter((c) => [0, 5, 15].includes(c.type))
+  );
+  for (const c of cats)
+    items += group(
+      c.id,
+      c.name,
+      view.filter((k) => k.parent_id === c.id && k.type !== 4)
+    );
+  items += group(
+    'voice',
+    tr('Voice Channels', 'القنوات الصوتية'),
+    roots.filter((c) => [2, 13].includes(c.type))
+  );
+  const dms = view.filter((c) => c.type === 1);
+  if (dms.length) items += group('dm', tr('Direct Messages', 'الرسائل الخاصة'), dms);
+  const inCall = s.voice_states.find((v) => v.user_id === uid);
+  if (inCall) items += button('leave', tr('Disconnect', 'قطع الاتصال'), '', 'plain');
+  $('channels').innerHTML = items;
+  $('botbox').innerHTML =
+    `<div class="status">${avatar(s.bot, 35)}<div><strong>${html(s.bot.username)}</strong><small><span class="pip ${['online', 'demo'].includes(status) ? 'on' : playing() ? 'busy' : ''}"></span>${appStatus()}${projectName ? ' · ' + html(projectName) : ''}</small></div></div>` +
+    (projectName
+      ? '<div class="row">' +
+        button('restart', tr('Restart', 'إعادة تشغيل')) +
+        (playing()
+          ? button('stop', tr('Stop', 'إيقاف'), '', 'danger')
+          : button('bot', tr('Folder', 'المجلد'), '', 'action')) +
+        '</div>'
+      : button('bot', icon('folder', 17) + tr('Run my bot', 'تشغيل بوتي'), '', 'action'));
+  $('profile').innerHTML =
+    button(
+      'actors',
+      portrait(me.user) +
+        '<div><b class="profileName">' +
+        html(titleOf(me)) +
+        '</b><small>' +
+        tr('Switch member', 'تبديل العضو') +
+        '</small></div>',
+      '',
+      'actor'
+    ) +
+    button('actors', icon('swap'), '', '') +
+    button('settings', icon('sliders'), '', '');
+  const other = s.members.filter((m) => !m.user.bot);
+  const mods = other.filter((m) => m.roles.includes(MOD) || m.user.id === s.owner_id);
+  const regular = other.filter((m) => !mods.includes(m));
+  const list = (name, members) =>
+    members.length
+      ? '<div class="group">' +
+        name +
+        ' — ' +
+        members.length +
+        '</div>' +
+        members.map(person).join('')
+      : '';
+  $('members').innerHTML =
+    `<div class="section-title">${tr('Members', 'الأعضاء')} · ${s.members.length}<button data-act="add" title="${tr('Add member', 'إضافة عضو')}">${icon('plus')}</button></div>` +
+    list(tr('Apps', 'التطبيقات'), [member(s.bot.id)]) +
+    list(tr('Moderators', 'المشرفون'), mods) +
+    list(tr('Online', 'متصل'), regular);
+}
+function formatted(v) {
+  return html(v)
+    .replace(/&lt;(@!?|#|@&amp;)(\d+)&gt;/g, (_, type, id) => {
+      const ch = channel(id);
+      if (type === '#')
+        return ch && visible(ch) ? button('channel', '#' + html(ch.name), id, 'jump') : '#unknown';
+      const label =
+        type === '@&amp;' ? s.roles.find((r) => r.id === id)?.name : titleOf(member(id));
+      return '<span class="mention">@' + html(label || 'unknown') + '</span>';
+    })
+    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
+    .replace(/\x60([^\x60\n]+)\x60/g, '<code>$1</code>');
+}
+function components(list, mid) {
+  return (list || [])
+    .map((row) => {
+      if (row.type === 10) return '<div class="copy">' + formatted(row.content) + '</div>';
+      if (row.type === 17) return components(row.components, mid);
+      const out = (row.components || [row])
+        .map((c) => {
+          const attrs = `data-mid="${html(mid)}" data-id="${html(c.custom_id)}" ${c.disabled || !c.custom_id ? 'disabled' : ''}`;
+          if (c.type === 2)
+            return `<button data-act="component" ${attrs} class="${['plain', 'action', 'plain', 'action success', 'danger'][c.style] || 'plain'}">${html([c.emoji?.name, c.label].filter(Boolean).join(' '))}</button>`;
+          if ([3, 5, 6, 7, 8].includes(c.type)) {
+            let opts = c.options || [];
+            if ([5, 7].includes(c.type))
+              opts = s.members.map((m) => ({ label: titleOf(m), value: m.user.id }));
+            if ([6, 7].includes(c.type))
+              opts = opts.concat(s.roles.map((r) => ({ label: r.name, value: r.id })));
+            if (c.type === 8)
+              opts = s.channels.filter(visible).map((ch) => ({ label: ch.name, value: ch.id }));
+            return `<select ${attrs}><option value="">${html(c.placeholder || 'Select…')}</option>${opts.map((o) => `<option value="${html(o.value)}">${html(o.label)}</option>`).join('')}</select>`;
+          }
+          return '';
+        })
+        .join('');
+      return '<div class="buttons">' + out + '</div>';
+    })
+    .join('');
+}
+function messageView(m) {
+  const u = m.author,
+    me = member(u.id);
+  const sections = (m.embeds || [])
+    .map(
+      (e) =>
+        `<div class="embed" style="border-color:${e.color ? color(e.color) : '#41a5ef'}">${e.author ? '<small>' + html(e.author.name) + '</small>' : ''}${e.title ? '<strong>' + formatted(e.title) + '</strong>' : ''}${formatted(e.description)}${e.fields?.length ? '<div class="fields">' + e.fields.map((f) => '<div><b>' + html(f.name) + '</b>' + formatted(f.value) + '</div>').join('') + '</div>' : ''}${e.footer ? '<p><small>' + html(e.footer.text) + '</small></p>' : ''}</div>`
+    )
+    .join('');
+  return `<article class="msg ${m.privateTo ? 'private' : ''}">${avatar(u, 41)}<div><div class="author"><b style="color:${tint(me)}">${html(titleOf(me) || u.username)}</b>${u.bot ? '<em>APP</em>' : ''}<small>${new Date(m.timestamp).toLocaleTimeString(ar ? 'ar' : 'en', { hour: 'numeric', minute: '2-digit' })}</small>${m.edited_timestamp ? '<small>' + tr('(edited)', '(معدلة)') + '</small>' : ''}<span class="grow"></span>${button('msgMenu', '•••', m.id, 'options')}${m.privateTo ? '<small>' + tr('Only you can see this', 'ظاهرة لك فقط') + '</small>' : ''}</div><div class="copy" dir="auto">${formatted(m.content)}</div>${sections}${components(m.components, m.id)}${(m.reactions || []).map((r) => '<small>' + html(r.emoji.name) + ' ' + Number(r.count) + '</small>').join('')}</div></article>`;
+}
+function chat(bottom = false) {
+  const c = channel(cid),
+    q = $('search').value.trim().toLowerCase();
+  const stick = bottom || stream.scrollHeight - stream.scrollTop - stream.clientHeight < 110;
+  $('channel').textContent = c?.name || tr('No channel', 'لا توجد قناة');
+  $('topic').textContent =
+    c?.topic ||
+    (c?.permission_overwrites?.length
+      ? tr('Restricted channel', 'قناة مقيدة')
+      : tr('Virtual server', 'سيرفر افتراضي'));
+  const messages = s.messages.filter(
+    (m) =>
+      m.channel_id === cid &&
+      (!m.privateTo || m.privateTo === uid) &&
+      (!q ||
+        [m.content, m.author.username, JSON.stringify(m.embeds)]
+          .join(' ')
+          .toLowerCase()
+          .includes(q))
+  );
+  const greet = c
+    ? ar
+      ? 'أهلاً بك في #' + html(c.name)
+      : 'Welcome to #' + html(c.name) + '!'
+    : tr('Create a text channel', 'أنشئ قناة نصية');
+  const tip =
+    status === 'demo' && c?.name === 'general'
+      ? tr(
+          'Try /ping or /ticket, or choose a member to test their permissions.',
+          'جرّب ‎/ping أو ‎/ticket أو اختر عضوا لاختبار صلاحياته.'
+        )
+      : tr('This is the beginning of this channel.', 'هذه بداية القناة.');
+  $('chat').innerHTML =
+    (q
+      ? '<div class="intro">' + messages.length + ' ' + tr('results', 'نتائج') + '</div>'
+      : `<div class="intro"><i>${icon('hash', 47)}</i><h1>${greet}</h1><p>${tip}</p></div>`) +
+    (messages.length
+      ? '<div class="line"><small>' +
+        new Date(messages[0].timestamp).toLocaleDateString(ar ? 'ar' : 'en', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric'
+        }) +
+        '</small></div>'
+      : '') +
+    messages.map(messageView).join('');
+  if (stick) stream.scrollTop = stream.scrollHeight;
+  draft.disabled = !c || !(permissionsFor(s, uid, c) & 2048n);
+  draft.placeholder = draft.disabled
+    ? tr('You cannot send messages here', 'لا يمكنك الإرسال هنا')
+    : tr('Message #', 'رسالة إلى #') + c.name;
+  $('sendBtn').disabled = draft.disabled;
+}
+function render(bottom = false) {
+  if (!member(uid)) uid = s.members.find((m) => !m.user.bot).user.id;
+  if (!texts().some((c) => c.id === cid)) {
+    cid = texts()[0]?.id;
+    bottom = true;
+  }
+  unread.delete(cid);
+  $('search').placeholder = tr('Search', 'البحث');
+  panels();
+  chat(bottom);
+  $('output').textContent = s.logs.join('\n') || tr('No activity yet.', 'لا توجد سجلات بعد.');
+  $('console').scrollTop = $('console').scrollHeight;
+  const modal = s.modals[uid];
+  if (!dialog.open && modal && modalId !== modal.custom_id) showModal(modal);
+}
+
+function popup(title, content, submit = '', save) {
+  dialog.oncancel = null;
+  dialog.innerHTML = `<form id="editor"><div class="row"><h2>${html(title)}</h2><span class="grow"></span>${button('close', icon('x'), '', '')}</div>${content}<div id="err" class="err" role="alert"></div>${submit ? '<div class="end">' + button('close', tr('Cancel', 'إلغاء')) + '<button class="action">' + html(submit) + '</button></div>' : ''}</form>`;
+  if (!dialog.open) dialog.showModal();
+  $('editor').onsubmit = async (e) => {
+    e.preventDefault();
+    if (!save) return;
+    const form = e.currentTarget;
+    try {
+      if (e.submitter) e.submitter.disabled = true;
+      await save(new FormData(form));
+      if ($('editor') === form) dialog.close();
+    } catch (e) {
+      failed(e);
+    } finally {
+      if (e.submitter) e.submitter.disabled = false;
+    }
+  };
+  dialog.querySelector('input:not([type=checkbox]), textarea')?.focus();
+}
+const field = (id, label, value = '', attrs = 'required maxlength="50"') =>
+  `<label for="${id}">${html(label)}</label><input id="${id}" name="${id}" dir="auto" value="${html(value)}" ${attrs}>`;
+const saveText = () => tr('Save', 'حفظ');
+const simple = (kind, label, value = '') =>
+  popup(label, field('value', label, value), saveText(), (fd) => act(kind, fd.get('value')));
+function configForm() {
+  return (
+    field('name', tr('Server name', 'اسم السيرفر'), s.name) +
+    field(
+      'count',
+      tr('Simulated members (1–1,000) + 1 bot', 'عدد الأعضاء (١–١٠٠٠) بالإضافة إلى بوت'),
+      s.members.length - 1,
+      'required type="number" min="1" max="1000"'
+    ) +
+    field('botName', tr('Bot name', 'اسم البوت'), s.bot.username) +
+    '<details><summary>' +
+    tr('Custom IDs', 'معرّفات مخصصة') +
+    '</summary>' +
+    field('guildId', 'Server ID', s.id, 'required pattern="[0-9]{17,19}"') +
+    field('botId', 'Bot ID', s.bot.id, 'required pattern="[0-9]{17,19}"') +
+    '</details>'
+  );
+}
+function readConfig(fd) {
+  return Object.fromEntries(
+    ['name', 'count', 'botName', 'guildId', 'botId'].map((k) => [k, fd.get(k)])
+  );
+}
+const resetNote = () =>
+  '<p>' +
+  tr(
+    'Starts a fresh server. Current messages and changes will be cleared.',
+    'ينشئ سيرفر جديد ويمسح الرسائل والتعديلات الحالية.'
+  ) +
+  '</p>';
+const download = () =>
+  `<p><a class="action" href="${repo}/archive/refs/heads/main.zip">${tr('Download GuildReel ZIP', 'تحميل GuildReel ZIP')}</a></p>`;
+function botDialog() {
+  if (!key) {
+    popup(
+      tr('Run a local bot', 'شغّل بوتك محليًا'),
+      `<p>${tr('This page runs the demo bot. To choose a folder and start a real project, run GuildReel locally.', 'هذه الصفحة للبوت التجريبي. لاختيار مجلد بوتك وتشغيله، شغّل GuildReel على جهازك.')}</p>${download()}<p>${tr('Install Node.js 22 or newer, extract the ZIP and double-click Start-GuildReel.cmd on Windows. Or run these commands in the extracted folder.', 'ثبّت Node.js 22 أو أحدث، فك الضغط وافتح Start-GuildReel.cmd على ويندوز. أو شغّل الأوامر التالية من المجلد.')}</p><code>npm ci --ignore-scripts
+npm start</code><p>${tr('Use a trusted project with its dependencies installed. Keep real tokens out of the folder.', 'جهّز مكتبات مشروعك الموثوق واحذف التوكنات الحقيقية من النسخة التجريبية.')}</p><a target="_blank" rel="noopener" href="${repo}#quick-start">${tr('Read the setup guide', 'دليل التشغيل')}</a>`
+    );
+    return;
+  }
+  popup(
+    tr('Run my bot', 'تشغيل بوتي'),
+    `<p>${tr('Use a project with discord.js 14, discord.py 2, Pycord, Nextcord or Disnake and its dependencies installed. A test token is supplied.', 'اختر مشروع discord.js 14 أو discord.py 2 أو Pycord أو Nextcord أو Disnake مع مكتباته المثبتة. التطبيق يوفر توكن تجريبي.')}</p>
+ <label for="dir">${tr('Project folder', 'مجلد المشروع')}</label><div class="row"><input required id="dir" name="dir" value="${html(lastDir)}" dir="ltr" placeholder="C:\Bots\Support">${button('browse', icon('folder', 16) + tr('Browse', 'اختيار'))}</div>
+ ${field('entry', tr('Entry file · optional', 'ملف التشغيل · اختياري'), lastEntry, 'placeholder="Auto · index.js, bot.py, …" maxlength="400"')}
+ <details><summary>${tr('Server settings', 'إعدادات السيرفر')}</summary>${configForm()}</details>
+ <label class="row check"><input name="keep" type="checkbox" checked><span>${tr('Keep members, roles, bans and channels if IDs and member count match. Messages are cleared.', 'احتفظ بالأعضاء والرتب والحظر والقنوات إذا تطابقت المعرّفات وعدد الأعضاء. سيتم مسح الرسائل.')}</span></label><label class="row check"><input id="trust" type="checkbox" required><span>${tr('I trust this code. It runs on my computer with file access. I removed real tokens and secrets.', 'أثق بهذا الكود. سيعمل على جهازي بصلاحية الوصول للملفات. أزلت التوكنات الحقيقية والأسرار.')}</span></label>`,
+    tr('Start bot', 'تشغيل البوت'),
+    async (fd) => {
+      const dir = fd.get('dir').trim().replace(/^"|"$/g, ''),
+        entry = fd.get('entry').trim();
+      apply(
+        await request('start', {
+          dir,
+          entry,
+          trusted: true,
+          config: readConfig(fd),
+          keepLayout: fd.has('keep')
+        })
+      );
+      lastDir = dir;
+      lastEntry = entry;
+      $('console').hidden = false;
+    }
+  );
+}
+function showModal(modal) {
+  modalId = modal.custom_id;
+  const fields = modal.components.map((r) => ({
+    label: r.label,
+    ...(r.components?.[0] || r.component)
+  }));
+  popup(
+    modal.title,
+    fields
+      .map(
+        (f, i) =>
+          `<label for="f${i}">${html(f.label)}</label><textarea name="f${i}" id="f${i}" rows="${f.style === 2 ? 4 : 1}" minlength="${Number(f.min_length || 0)}" maxlength="${Number(f.max_length || 4000)}" placeholder="${html(f.placeholder)}" ${f.required === false ? '' : 'required'}>${html(f.value)}</textarea>`
+      )
+      .join(''),
+    tr('Submit', 'إرسال'),
+    async (fd) => {
+      await act('submit', null, {
+        values: Object.fromEntries(fields.map((f, i) => [f.custom_id, fd.get('f' + i)]))
+      });
+      modalId = null;
+    }
+  );
+}
+dialog.onclose = () => {
+  if (modalId != null) {
+    modalId = null;
+    act('dismiss').catch(failed);
+  } else if (s?.modals[uid]) showModal(s.modals[uid]);
+};
+function commands() {
+  return status === 'demo'
+    ? [
+        ['ping', tr('Check the bot', 'اختبار الرد')],
+        ['ticket', tr('Open a support panel', 'فتح لوحة الدعم')],
+        ['ban @Leo', tr('Ban Leo as Sam', 'حظر ليو بحساب سام')]
+      ]
+    : s.commands.map((c) => [c.name, c.description]);
+}
+function suggest() {
+  const filter = draft.value;
+  const choices = filter.startsWith('/')
+    ? commands().filter(([n]) => ('/' + n).startsWith(filter))
+    : [];
+  $('suggestions').innerHTML = choices
+    .map(([n, d]) =>
+      button('insert', '<b>/' + html(n) + '</b><small>' + html(d) + '</small>', '/' + n, '')
+    )
+    .join('');
+  $('suggestions').hidden = !choices.length;
+}
+function navigate(id) {
+  if (!texts().some((c) => c.id === id)) return;
+  cid = id;
+  main.classList.remove('sidebar', 'people');
+  $('search').value = '';
+  draft.value = '';
+  suggest();
+  render(true);
+  draft.focus();
+}
+async function click(b) {
+  const { act: op, id, mid } = b.dataset;
+  if (op === 'close') return dialog.close();
+  if (op === 'language' || b.id === 'language') {
+    ar = !ar;
+    document.documentElement.dir = ar ? 'rtl' : 'ltr';
+    document.documentElement.lang = ar ? 'ar' : 'en';
+    $('language').textContent = ar ? 'English' : 'العربية';
+    render();
+    return;
+  }
+  if (op === 'logs') {
+    $('console').hidden = !$('console').hidden;
+    chat(true);
+    return;
+  }
+  if (op === 'side') {
+    main.classList.toggle('sidebar');
+    main.classList.remove('people');
+    return;
+  }
+  if (op === 'members') {
+    main.classList.toggle(innerWidth > 1000 ? 'hide' : 'people');
+    main.classList.remove('sidebar');
+    return;
+  }
+  if (op === 'channel') return navigate(id);
+  if (op === 'toggle') {
+    if (closed.has(id)) closed.delete(id);
+    else closed.add(id);
+    panels();
+    return;
+  }
+  if (op === 'bot') return botDialog();
+  if (op === 'browse') {
+    b.disabled = true;
+    try {
+      const { folder } = await request('folder');
+      if (folder && $('dir')) $('dir').value = folder;
+    } finally {
+      b.disabled = false;
+    }
+    return;
+  }
+  if (op === 'stop') {
+    apply(await request('stop'));
+    return;
+  }
+  if (op === 'restart')
+    return popup(
+      tr('Restart bot', 'إعادة تشغيل البوت'),
+      '<p>' +
+        tr(
+          'Reload your code and keep the server layout. Messages and sessions will be cleared.',
+          'إعادة تحميل الكود مع الإبقاء على إعدادات السيرفر ومسح الرسائل والجلسات.'
+        ) +
+        '</p>',
+      tr('Restart', 'إعادة تشغيل'),
+      async () => apply(await request('restart', { config: settings(), keepLayout: true }))
+    );
+  if (op === 'new' || op === 'demo') {
+    const route = op === 'new' && projectName ? 'restart' : 'demo';
+    return popup(
+      route === 'demo'
+        ? tr('New demo server', 'سيرفر تجريبي جديد')
+        : tr('Restart on a new server', 'تشغيل البوت بسيرفر جديد'),
+      resetNote() + configForm(),
+      tr('Create server', 'إنشاء السيرفر'),
+      async (fd) => {
+        const config = readConfig(fd);
+        if (key) apply(await request(route, { config }));
+        else demo(config);
+      }
+    );
+  }
+  if (op === 'settings') {
+    return popup(
+      tr('Server settings', 'إعدادات السيرفر'),
+      field('name', tr('Server name', 'اسم السيرفر'), s.name) +
+        `<code>Server ID  ${html(s.id)}\nBot ID     ${html(s.bot.id)}</code>
+  <div class="row">${button('new', tr('New server', 'سيرفر جديد'))}${button('addChannel', tr('New channel', 'قناة جديدة'))}${button('add', tr('Add member', 'إضافة عضو'))}${button('newRole', tr('New role', 'رتبة جديدة'))}${button('bans', tr('Bans', 'المحظورون'))}${projectName ? button('demo', tr('Return to demo', 'العودة للتجربة')) : ''}</div>`,
+      saveText(),
+      (fd) => act('rename', fd.get('name'))
+    );
+  }
+  if (op === 'add') return simple('add', tr('Member name', 'اسم العضو'));
+  if (op === 'newRole') return simple('newRole', tr('Role name', 'اسم الرتبة'));
+  if (op === 'addChannel') {
+    const cats = s.channels.filter((c) => c.type === 4);
+    return popup(
+      tr('Create channel', 'إنشاء قناة'),
+      field('name', tr('Channel name', 'اسم القناة')) +
+        '<label for="type">' +
+        tr('Type', 'النوع') +
+        '</label><select name="type" id="type"><option value="0">' +
+        tr('Text', 'نصية') +
+        '</option><option ' +
+        (id === 'voice' ? 'selected' : '') +
+        ' value="2">' +
+        tr('Voice', 'صوتية') +
+        '</option><option value="4">' +
+        tr('Category', 'تصنيف') +
+        '</option></select><label for="parent">' +
+        tr('Category', 'التصنيف') +
+        '</label><select name="parent" id="parent"><option value="">—</option>' +
+        cats
+          .map(
+            (c) =>
+              `<option value="${html(c.id)}" ${c.id === id ? 'selected' : ''}>${html(c.name)}</option>`
+          )
+          .join('') +
+        '</select>',
+      tr('Create', 'إنشاء'),
+      async (fd) => {
+        const before = new Set(s.channels.map((c) => c.id));
+        await act('newChannel', fd.get('name'), {
+          type: Number(fd.get('type')),
+          parent: fd.get('type') === '4' ? '' : fd.get('parent')
+        });
+        const ch = texts().find((c) => !before.has(c.id));
+        if (ch) navigate(ch.id);
+      }
+    );
+  }
+  if (op === 'channelInfo') {
+    const c = channel(cid);
+    if (!c) return click({ dataset: { act: 'addChannel' } });
+    return popup(
+      '#' + c.name,
+      `<p>${html(c.topic)}</p><code>Channel ID  ${html(c.id)}</code><p>${tr('Members with access', 'الأعضاء الذين يمكنهم الدخول')} · ${s.members.filter((m) => permissionsFor(s, m.user.id, c) & 1024n).length}</p>${button('deleteChannel', tr('Delete channel', 'حذف القناة'), c.id, 'danger')}`
+    );
+  }
+  if (op === 'deleteChannel')
+    return popup(
+      tr('Delete channel?', 'حذف القناة؟'),
+      '#' + html(channel(id)?.name),
+      tr('Delete', 'حذف'),
+      () => act(op, null, { cid: id })
+    );
+  if (op === 'voice' || op === 'leave') {
+    await act('voice', op === 'voice' ? id : null);
+    toast(tr('Simulated voice state · no audio', 'محاكاة حالة الاتصال بدون صوت'));
+    return;
+  }
+  if (op === 'actors')
+    return popup(
+      tr('Switch member', 'تبديل العضو'),
+      s.members
+        .filter((m) => !m.user.bot)
+        .map((m) => button('switch', portrait(m.user) + html(titleOf(m)), m.user.id, 'person'))
+        .join('')
+    );
+  if (op === 'switch') {
+    uid = id;
+    dialog.close();
+    main.classList.remove('people', 'sidebar');
+    draft.value = '';
+    $('search').value = '';
+    suggest();
+    render(true);
+    return;
+  }
+  if (op === 'person') {
+    const m = member(id);
+    if (!m) return;
+    return popup(
+      titleOf(m),
+      `<div class="row">${portrait(m.user)}${button('switch', tr('Act as ', 'التبديل إلى ') + html(titleOf(m)), id, 'action')}</div>
+  <code>User ID  ${html(id)}</code><p>${tr('Roles', 'الرتب')}</p>${s.roles
+    .slice(1)
+    .map(
+      (r) =>
+        `<label class="row"><input type="checkbox" name="roles" value="${html(r.id)}" ${m.roles.includes(r.id) ? 'checked' : ''}>${html(r.name)}</label>`
+    )
+    .join('')}
+  <div class="row">${button('newRole', tr('New role', 'رتبة جديدة'))}${s.owner_id !== id ? button('kick', tr('Kick', 'طرد'), id) + button('ban', tr('Ban', 'حظر'), id, 'danger') : ''}</div>`,
+      tr('Save roles', 'حفظ الرتب'),
+      (fd) => act('role', id, { roles: fd.getAll('roles') })
+    );
+  }
+  if (op === 'kick' || op === 'ban')
+    return popup(
+      titleOf(member(id)),
+      tr('Apply this action to the virtual member?', 'تطبيق هذا الإجراء على العضو الافتراضي؟'),
+      op === 'kick' ? tr('Kick', 'طرد') : tr('Ban', 'حظر'),
+      () => act(op, id)
+    );
+  if (op === 'bans')
+    return popup(
+      tr('Moderation', 'الإشراف'),
+      '<p>' +
+        tr(
+          'Select a member to change roles, kick or ban. These controls act as the server administrator.',
+          'اختر عضو لتعديل رتبه أو طرده أو حظره. هذه الأدوات تعمل بصلاحيات مدير السيرفر.'
+        ) +
+        '</p><b>' +
+        tr('Bans', 'المحظورون') +
+        ' · ' +
+        s.bans.length +
+        '</b>' +
+        s.bans
+          .map(
+            ({ user: u }) =>
+              `<div class="row">${html(u.username)}<span class="grow"></span>${button('unban', tr('Unban', 'فك الحظر'), u.id)}${button('joinAgain', tr('Unban & rejoin', 'فك الحظر وإرجاعه'), u.id, 'action')}</div>`
+          )
+          .join('') +
+        s.members
+          .filter((m) => !m.user.bot)
+          .map(person)
+          .join('')
+    );
+  if (op === 'unban' || op === 'joinAgain') {
+    await act(op, id);
+    dialog.close();
+    return;
+  }
+  if (op === 'commands') {
+    main.classList.remove('sidebar', 'people');
+    draft.value = '/';
+    draft.focus();
+    suggest();
+    if (!commands().length)
+      toast(
+        tr(
+          'No synced commands. You can still type a command.',
+          'لا توجد أوامر مسجلة. يمكنك كتابة الأمر يدويًا.'
+        )
+      );
+    return;
+  }
+  if (op === 'insert') {
+    draft.value = id;
+    $('suggestions').hidden = true;
+    draft.focus();
+    return;
+  }
+  if (op === 'emoji') {
+    $('suggestions').innerHTML =
+      '<div class="row">' +
+      ['😀', '😅', '👋', '👍', '💙', '🔥', '🚀', '✅', '🎉', '👀']
+        .map((e) => button('choose', e, e, ''))
+        .join('') +
+      '</div>';
+    $('suggestions').hidden = false;
+    return;
+  }
+  if (op === 'choose') {
+    draft.value += id;
+    $('suggestions').hidden = true;
+    draft.focus();
+    return;
+  }
+  if (op === 'msgMenu') {
+    const msg = s.messages.find((m) => m.id === id);
+    if (!msg) return;
+    const mine = msg.author.id === uid;
+    return popup(
+      tr('Message', 'الرسالة'),
+      '<code>' +
+        html(msg.content || msg.id) +
+        '</code>' +
+        (!msg.privateTo
+          ? '<div class="row">' +
+            ['👍', '❤️', '🔥', '✅', '🎉', '👀'].map((e) => button('react', e, id)).join('') +
+            '</div>'
+          : '') +
+        '<div class="row">' +
+        (mine ? button('edit', tr('Edit', 'تعديل'), id) : '') +
+        (mine || permissionsFor(s, uid, channel(cid)) & 8192n
+          ? button('delete', tr('Delete', 'حذف'), id, 'danger')
           : '') +
         '</div>'
     );
-  });
-  $('feed').innerHTML = html;
-  if (scroll) $('feed').scrollTop = $('feed').scrollHeight;
-  if ($('subject'))
-    $('subject').onsubmit = (ev) => {
-      ev.preventDefault();
-      const v = ev.target.elements.value.value.trim();
-      if (v) send('submit', v);
-    };
-  $('count').textContent = steps.length;
-  $('events').innerHTML = steps
-    .map(({ action: a, expect: e }, n) => {
-      const mismatch = results[n]?.pass === false;
-      return (
-        '<button data-step="' +
-        n +
-        '" aria-current="' +
-        (select === n) +
-        '"><code>' +
-        String(n + 1).padStart(2, '0') +
-        '</code><span><strong dir="auto">' +
-        esc(label(a)) +
-        '</strong><small>' +
-        actors[a.actor].name +
-        ' · ' +
-        (mismatch ? t('diff') : e.ephemeral ? t('private') : e.type) +
-        '</small></span>' +
-        icon(
-          mismatch || e.ephemeral ? 'stop' : 'ok',
-          16,
-          mismatch ? 'failed' : e.ephemeral ? 'denied' : ''
-        ) +
-        '</button>'
-      );
-    })
-    .join('');
-  if (scroll) $('events').scrollTop = $('events').scrollHeight;
-  inspect();
-  document
-    .querySelectorAll('main button,main input,#lang')
-    .forEach((el) => (el.disabled = running));
-}
-function inspect() {
-  const { action, expect } = steps[select];
-  payload = JSON.stringify(
-    {
-      user: actors[action.actor].name,
-      role: actors[action.actor].role,
-      event: action.kind,
-      ...(action.value ? { value: action.value } : {}),
-      response: expect,
-      ...(results[select]?.pass === false ? { recorded: results[select].expected } : {})
-    },
-    null,
-    2
-  );
-  $('payload').innerHTML = payload
-    .split(/("(?:[^"\\]|\\.)*")/g)
-    .map((s, i, arr) =>
-      i % 2
-        ? '<span class="' +
-          (arr[i + 1]?.startsWith(':') ? 'key' : 'val') +
-          '">' +
-          esc(s) +
-          '</span>'
-        : esc(s)
-    )
-    .join('');
-  $('payload').scrollTop = 0;
-}
-function status(msg = '', fail = false) {
-  $('result').textContent = msg;
-  $('result').classList.toggle('fail', fail);
-}
-async function send(kind, value = '') {
-  if (running) return;
-  try {
-    const step = await session.send(kind, who, value);
-    imported = null;
-    steps.push(step);
-    select = steps.length - 1;
-    results = [];
-    status();
-    $('input').value = '';
-    draw();
-    $('subject')?.elements.value.focus();
-  } catch (err) {
-    toast(steps.length >= limit ? t('full') : err.message);
   }
-}
-const replaceOK = () => steps.length < 2 || confirm(t('wipe'));
-function start(s) {
-  if (running || !replaceOK()) return;
-  imported = null;
-  scene = s;
-  who = 0;
-  session = createSession(scene);
-  steps = [];
-  const [kind, , v] = first[s];
-  send(kind, v);
-}
-async function play(data) {
-  if (running) return;
-  try {
-    validateReel(data);
-    running = true;
-    draw(false);
-    results = await replay(data);
-    scene = data.scenario;
-    session = createSession(scene);
-    steps = [];
-    $('input').value = '';
-    for (const { action: a } of data.steps) {
-      who = a.actor;
-      steps.push(await session.send(a.kind, who, a.value));
-      select = steps.length - 1;
-      status('▶ ' + steps.length + ' / ' + results.length);
-      draw();
-      await new Promise((resolve) => setTimeout(resolve, 350));
+  if (op === 'edit')
+    return popup(
+      tr('Edit message', 'تعديل الرسالة'),
+      field(
+        'text',
+        tr('Message', 'الرسالة'),
+        s.messages.find((m) => m.id === id)?.content,
+        'required maxlength="2000"'
+      ),
+      saveText(),
+      (fd) => act(op, fd.get('text'), { mid: id })
+    );
+  if (op === 'delete' || op === 'react') {
+    await act(op, b.textContent, { mid: id });
+    dialog.close();
+    return;
+  }
+  if (op === 'component') {
+    b.disabled = true;
+    try {
+      await act('click', id, { mid });
+    } finally {
+      b.disabled = false;
     }
-    const matched = results.filter((r) => r.pass).length;
-    status(matched + ' / ' + results.length + ' ' + t('match'), matched < results.length);
-    const fail = results.findIndex((r) => !r.pass);
-    if (fail !== -1) select = fail;
-  } catch (err) {
-    toast(err.message);
-  } finally {
-    running = false;
-    draw();
+    return;
   }
+  if (op === 'help')
+    return popup(
+      tr('GuildReel guide', 'دليل GuildReel'),
+      `<p>${tr('Choose a member on the right to act as them. Use the + in the server rail to set the member count. Use the channel controls to inspect IDs.', 'اختر عضو من القائمة لتجرب السيرفر بحسابه. اضغط + في شريط السيرفرات لتحديد عدد الأعضاء. افتح إعدادات القناة لمعرفة معرّفها.')}</p><p>${tr('Demo commands', 'أوامر البوت التجريبي')}</p><code>/ping\n/ticket\n/ban @Leo   (Sam)</code><p>${tr('The local runner supports parts of discord.js 14 and discord.py 2. State lives in memory. The separate Reels tool records scripted scenarios.', 'التطبيق المحلي يدعم أجزاء من discord.js 14 وdiscord.py 2. يتم حفظ الحالة في الذاكرة مؤقتًا. أداة Reels منفصلة لتسجيل السيناريوهات الجاهزة.')}</p>
+ <div class="row">${button('bot', tr('Run my bot', 'تشغيل بوتي'), '', 'action')} <a href="reels.html" target="_blank" rel="noopener">${icon('film')} Reels</a> · <a href="${repo}" target="_blank" rel="noopener">GitHub</a> · <a href="https://discord.gg/wx2evxe9bg" target="_blank" rel="noopener">Community</a></div>`
+    );
 }
-function command(text) {
-  const v = text.trim().toLowerCase();
-  if (scene === 'support' && v === '/ticket') return send('ticket');
-  if (scene === 'moderation' && /^\/purge +\d+$/.test(v)) return send('purge', v.split(/ +/)[1]);
-  if (scene === 'welcome' && ['/join', '/leave'].includes(v)) return send(v.slice(1));
-  toast(t('bad'));
-}
-$('composer').onsubmit = (e) => {
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-act],#language');
+  if (!e.target.closest('#suggestions,#send,[data-act=commands]')) $('suggestions').hidden = true;
+  if (
+    e.target.closest('#stream,.compose,.roomhead') &&
+    !b?.matches('[data-act=members],[data-act=side]')
+  )
+    main.classList.remove('sidebar', 'people');
+  if (b && s) click(b).catch(failed);
+});
+$('chat').onchange = (e) => {
+  const el = e.target;
+  if (!el.matches('select') || !el.value) return;
+  act('click', el.dataset.id, { mid: el.dataset.mid, values: [el.value] }).catch(failed);
+  el.selectedIndex = 0;
+};
+$('search').oninput = () => chat(true);
+draft.oninput = suggest;
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    main.classList.remove('people', 'sidebar');
+    $('suggestions').hidden = true;
+  }
+});
+$('send').onsubmit = async (e) => {
   e.preventDefault();
-  command($('input').value);
-};
-$('actors').onclick = (e) => {
-  const btn = e.target.closest('[data-user]');
-  if (btn && !running) {
-    who = +btn.dataset.user;
-    draw(false);
-  }
-};
-$('scenarios').onclick = (e) => {
-  const s = e.target.closest('button')?.dataset.s;
-  if (s && scene !== s) start(s);
-};
-$('feed').onclick = (e) => {
-  const k = e.target.closest('[data-do]')?.dataset.do;
-  if (k) send(k);
-};
-$('quick').onclick = (e) => {
-  if (e.target.dataset.command) command(e.target.dataset.command);
-};
-$('events').onclick = (e) => {
-  const btn = e.target.closest('button');
-  if (!btn || running) return;
-  select = +btn.dataset.step;
-  inspect();
-  $('events')
-    .querySelectorAll('button')
-    .forEach((b) => b.setAttribute('aria-current', String(b === btn)));
-};
-$('reset').onclick = () => start(scene);
-$('lang').onclick = () => {
-  ar = !ar;
-  draw(false);
-};
-$('play').onclick = () => play(imported ?? session.snapshot());
-$('save').onclick = () => {
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(imported ?? session.snapshot(), null, 2) + '\n'], {
-      type: 'application/json'
-    })
-  );
-  a.download = 'guildreel-' + scene + '.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-};
-$('import').onclick = () => $('picker').click();
-$('picker').onchange = async (e) => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file || running) return;
+  if (!draft.value.trim() || draft.disabled) return;
+  const original = draft.value.trim();
+  const value = original.startsWith('/')
+    ? original
+    : original.replace(/@([^\s,!?]+)/gu, (full, name) => {
+        const m = s.members.find((m) => m.user.username.toLowerCase() === name.toLowerCase());
+        return m ? '<@' + m.user.id + '>' : full;
+      });
+  draft.value = '';
+  $('search').value = '';
+  suggest();
   try {
-    if (file.size > 262144) throw Error('Max 256 KiB');
-    const data = validateReel(JSON.parse(await file.text()));
-    if (replaceOK()) {
-      imported = data;
-      await play(data);
-    }
-  } catch (err) {
-    toast(err.message);
+    await act('send', value);
+    stream.scrollTop = stream.scrollHeight;
+  } catch (e) {
+    failed(e);
+    if (!draft.value) draft.value = original;
   }
+  draft.focus();
 };
-$('copy').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(payload);
-    toast(t('copied'));
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents($('payload'));
-    getSelection().removeAllRanges();
-    getSelection().addRange(range);
-    toast('Ctrl / Cmd + C');
-  }
-};
-$('guide').onclick = () => {
-  $('info').innerHTML =
-    '<h2>' +
-    t('help') +
-    '</h2>' +
-    (ar
-      ? '<p>اختر سيناريو واضغط أزرار البوت أو أدخل أحد الأوامر المقترحة. بدّل الحساب لمقارنة الصلاحيات. الردود التجريبية بالإنجليزية، وسجل المحاكاة يعرض الردود الخاصة أيضا.</p><p>اختر حدثا لعرض تفاصيله. زر إعادة التشغيل يقارن النتائج بالردود المسجلة. صدّر الملف قبل التحديث لحفظ الخطوات، حتى 100 خطوة. لا تكتب بيانات خاصة.</p><p>يشغّل المتصفح السيناريوهات المرفقة فقط. لا توجد اتصالات بديسكورد. لاختبار دالتك شغّل الأمر في مجلد المشروع بعد نقل التسجيل إليه.</p>'
-      : '<p>Choose a scenario, click a bot button or enter a suggested command. Switch actors to compare permissions. This observer view includes private replies.</p><p>Click an event to inspect it. Replay checks responses against the recording. Export before reloading to save up to 100 steps. Keep private data out of recordings.</p><p>Studio runs the included simulations offline. To test your own handler, put the exported reel in the project folder and run this from Node.js.</p>') +
-    '<code dir="ltr">node bin/guildreel.js guildreel-' +
-    scene +
-    '.json examples/handler.mjs</code><p><small>GuildReel v0.1.0 · Independent project by h7jb · Not affiliated with Discord</small></p><a target="_blank" rel="noopener noreferrer" href="https://github.com/h7jb/GuildReel">GitHub ↗</a> &nbsp; <a target="_blank" rel="noopener noreferrer" href="https://discord.gg/wx2evxe9bg">Discord ↗</a>';
-  $('dialog').showModal();
-};
-start('support');
+if (key) sync();
+else demo({});
 </script>
-</body>
-</html>
+</body></html>

@@ -1,0 +1,7 @@
+{
+  "name": "guildreel-js-example",
+  "private": true,
+  "main": "index.js",
+  "type": "commonjs",
+  "dependencies": { "discord.js": "14.29.0" }
+}

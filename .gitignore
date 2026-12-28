@@ -10,3 +10,7 @@ Thumbs.db
 .env.*
 *.local.json
 guildreel-*.json
+__pycache__/
+*.pyc
+.venv/
+venv/

@@ -1,17 +1,42 @@
 {
   "name": "@h7jb/guildreel",
-  "version": "0.1.0",
-  "description": "Record and replay Discord bot interactions locally. Switch roles and catch broken workflows without a token.",
+  "version": "0.2.0",
+  "description": "Run local discord.js and discord.py bots in a virtual Discord server. Test commands, roles, tickets and moderation.",
   "type": "module",
   "private": true,
   "license": "MIT",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "exports": "./src/engine.js",
-  "bin": { "guildreel": "./bin/guildreel.js" },
+  "bin": {
+    "guildreel": "./bin/guildreel.js"
+  },
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test",
-    "demo": "node bin/guildreel.js examples/support.json"
+    "demo": "node bin/guildreel.js examples/support.json",
+    "start": "node bin/studio.js",
+    "test:bots": "node integration/check.mjs samples/discordjs samples/discordpy"
   },
-  "keywords": ["discord", "discord.js", "simulator", "bot-testing", "mock", "offline", "replay"]
+  "keywords": [
+    "discord",
+    "discord.js",
+    "simulator",
+    "bot-testing",
+    "mock",
+    "offline",
+    "replay",
+    "discord-bot",
+    "discordjs",
+    "discord-py",
+    "discord-simulator",
+    "mock-server",
+    "gateway",
+    "developer-tools",
+    "testing"
+  ],
+  "dependencies": {
+    "ws": "8.23.4"
+  }
 }
