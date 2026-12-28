@@ -23,3 +23,9 @@ Keep the public playground independent of a backend. Escape dynamic content and 
 ## Maintainer tasks
 
 Bump the version and lockfile, update the changelog, and run all checks. The release workflow packages the checked source, offline demo and checksums on a version change to `package.json` on main, a matching tag or a manual run. It skips existing releases. The optional `scripts/setup-github.ps1` script updates the upstream description, homepage and topics using an authenticated maintainer session in GitHub CLI.
+
+### Owner fallback
+
+If the automated release did not run, install [GitHub CLI](https://cli.github.com/) and run `node scripts/publish-github.mjs v0.2.0` from the extracted project. Replace the tag with the version on main for a future release. The CLI opens GitHub sign-in on your device if needed. Use the upstream owner account.
+
+The command verifies access, checks the version on main, and downloads the ZIP and offline page from that public commit. It publishes the two assets and checksums, then updates the description, homepage and topics. Existing releases and drafts are skipped. A conflicting tag stops publication. Use `--metadata-only` in place of the tag to skip release creation.
