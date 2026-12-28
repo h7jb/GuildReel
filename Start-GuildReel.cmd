@@ -1,9 +1,9 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-node -e "process.exit(Number(process.versions.node.split('.')[0]) >= 22 ? 0 : 1)" >nul 2>&1
+node -e "const [m,n] = process.versions.node.split('.').map(Number); process.exit(m > 18 || (m === 18 && n >= 18) ? 0 : 1)" >nul 2>&1
 if errorlevel 1 (
-  echo Install Node.js 22 or newer from https://nodejs.org/ and try again.
+  echo Install Node.js 18.18 or newer from https://nodejs.org/ and try again.
   pause
   exit /b 1
 )

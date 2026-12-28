@@ -1,6 +1,19 @@
 import { WebSocketServer } from 'ws';
 import { guildModel } from '../src/guild.js';
 
+// API v6/v7 clients expect integer permission fields and string overwrite types.
+// Adapt only on the wire. The model always keeps decimal strings and numeric types.
+export function serialize(data, version) {
+  if (!version || version >= 8) return JSON.stringify(data);
+  return JSON.stringify(data, (key, value) => {
+    if (['permissions', 'deny', 'allow'].includes(key) && /^\d+$/.test(value))
+      return Number(BigInt(value) & 0x7fffffffn);
+    if (key === 'permission_overwrites' && Array.isArray(value))
+      return value.map((o) => ({ ...o, type: o.type === 1 ? 'member' : 'role' }));
+    return value;
+  });
+}
+
 export function protocol(config, gateway, changed = () => {}) {
   const sockets = new Map();
   const server = new WebSocketServer({ noServer: true, maxPayload: 2 ** 20 });
@@ -22,10 +35,11 @@ export function protocol(config, gateway, changed = () => {}) {
     verify_key: '0'.repeat(64),
     bot: s.bot
   });
-  server.on('connection', (sock) => {
+  server.on('connection', (sock, req) => {
+    const version = Number(new URL(req.url, 'http://localhost').searchParams.get('v')) || 10;
     let sequence = 0;
     const send = (p) => {
-      if (sock.readyState === 1) sock.send(JSON.stringify({ t: null, s: null, ...p }));
+      if (sock.readyState === 1) sock.send(serialize({ t: null, s: null, ...p }, version));
     };
     const event = (t, d) => send({ op: 0, s: ++sequence, t, d });
     sock.on('error', () => sock.terminate());
@@ -40,10 +54,17 @@ export function protocol(config, gateway, changed = () => {}) {
         if (op === 1) return send({ op: 11, d: null });
         if (op === 2 || op === 6) {
           sockets.set(sock, { event });
+          if (d.presence) {
+            s.presence = d.presence.status;
+            s.activities = d.presence.activities;
+          }
           event('READY', {
-            v: 10,
+            v: version,
             session_id: snow(),
             user: s.bot,
+            private_channels: [],
+            relationships: [],
+            presences: [],
             guilds: [{ id: gid, unavailable: true }],
             resume_gateway_url: gateway,
             application: { id: bid, flags: 0 },
@@ -53,25 +74,28 @@ export function protocol(config, gateway, changed = () => {}) {
           log('Gateway ready • ' + s.bot.username);
           changed(true);
         } else if (op === 8) {
-          const members = s.members
+          const matches = s.members
             .filter((m) =>
               d.user_ids
                 ? d.user_ids.includes(m.user.id)
                 : m.user.username.toLowerCase().startsWith((d.query || '').toLowerCase())
             )
-            .slice(0, d.limit || 1000);
-          event('GUILD_MEMBERS_CHUNK', {
-            guild_id: gid,
-            chunk_index: 0,
-            chunk_count: 1,
-            members,
-            nonce: d.nonce
-          });
+            .slice(0, d.limit || s.members.length);
+          const count = Math.max(1, Math.ceil(matches.length / 1000));
+          for (let i = 0; i < count; i++)
+            event('GUILD_MEMBERS_CHUNK', {
+              guild_id: gid,
+              chunk_index: i,
+              chunk_count: count,
+              members: matches.slice(i * 1000, (i + 1) * 1000),
+              nonce: d.nonce
+            });
         } else if (op === 3) {
           s.presence = d.status;
+          s.activities = d.activities;
           s.revision++;
         } else if (op === 4) {
-          model.voice(bid, d.channel_id);
+          model.voice(bid, d.channel_id, d);
           log('Voice state only. Audio transport is unavailable.');
         }
       } catch (err) {
@@ -100,21 +124,10 @@ export function protocol(config, gateway, changed = () => {}) {
     if (root === 'users') {
       if (resource === 'guilds')
         return [{ id: gid, name: s.name, icon: null, permissions: '8', owner: false }];
+      if (resource === 'channels' && get)
+        return s.channels.filter((c) => c.type === 1 && !c.localParticipants);
       if (resource === 'channels' && post) {
-        const recipient = must(getMember(body.recipient_id)).user;
-        const dm = s.channels.find((c) => c.recipients?.[0].id === recipient.id);
-        if (dm) return dm;
-        const ch = {
-          type: 1,
-          id: snow(),
-          name: recipient.username,
-          recipients: [recipient],
-          permission_overwrites: [],
-          last_message_id: null
-        };
-        s.channels.push(ch);
-        s.revision++;
-        return ch;
+        return model.direct(body.recipient_id);
       }
       const u = must(getMember(id === '@me' ? bid : id), 'Unknown user').user;
       if (!get && u === s.bot && body.username) {
@@ -167,9 +180,7 @@ export function protocol(config, gateway, changed = () => {}) {
         if (get) return s.channels.filter((c) => c.guild_id === gid);
         if (post) return model.addChannel(body);
         for (const move of body) {
-          const c = must(getChannel(move.id));
-          Object.assign(c, move);
-          emit('CHANNEL_UPDATE', c);
+          model.editChannel(move.id, move);
         }
         return;
       }
@@ -194,8 +205,12 @@ export function protocol(config, gateway, changed = () => {}) {
           return;
         }
         if (del) return model.remove(uid);
-        if ('channel_id' in body) model.voice(uid, body.channel_id);
-        return model.editMember(uid, body);
+        const updated = model.editMember(uid, body);
+        const connection = s.voice_states.find((v) => v.user_id === uid);
+        if ('channel_id' in body) model.voice(uid, body.channel_id, connection);
+        else if (connection && ('mute' in body || 'deaf' in body))
+          model.voice(uid, connection.channel_id, connection);
+        return updated;
       }
       if (resource === 'bans') {
         if (get) return key ? must(s.bans.find((b) => b.user.id === key)) : s.bans;
@@ -205,25 +220,28 @@ export function protocol(config, gateway, changed = () => {}) {
       if (resource === 'roles') {
         if (get) return key ? must(s.roles.find((r) => r.id === key)) : s.roles;
         if (post) return model.addRole(body);
-        if (!key) {
-          for (const pos of body) Object.assign(must(s.roles.find((r) => r.id === pos.id)), pos);
-          emit('GUILD_UPDATE', model.guild());
-          return s.roles;
-        }
-        const r = must(s.roles.find((r) => r.id === key));
-        if (del) {
-          must(r !== s.roles[0] && r !== s.roles[1], 'Protected role');
-          s.roles.splice(s.roles.indexOf(r), 1);
-          for (const m of s.members) m.roles = m.roles.filter((id) => id !== key);
-          emit('GUILD_ROLE_DELETE', { guild_id: gid, role_id: key });
-          return;
-        }
-        for (const f of ['name', 'color', 'colors', 'permissions', 'hoist', 'mentionable'])
-          if (f in body) r[f] = body[f];
-        if (body.colors) r.color = r.colors.primary_color;
-        else if (body.color != null) r.colors.primary_color = r.color;
-        emit('GUILD_ROLE_UPDATE', { guild_id: gid, role: r });
-        return r;
+        if (!key) return model.moveRoles(body);
+        if (del) return model.deleteRole(key);
+        return model.editRole(key, body);
+      }
+      if (resource === 'audit-logs' && get) {
+        const entries = s.audit.filter(
+          (e) =>
+            (!query.has('user_id') || e.user_id === query.get('user_id')) &&
+            (!query.has('action_type') || e.action_type === Number(query.get('action_type'))) &&
+            (!query.has('before') || BigInt(e.id) < BigInt(query.get('before'))) &&
+            (!query.has('after') || BigInt(e.id) > BigInt(query.get('after')))
+        );
+        return {
+          audit_log_entries: entries.slice(0, Number(query.get('limit')) || 50),
+          users: s.members.map((m) => m.user),
+          webhooks: [],
+          integrations: [],
+          threads: [],
+          application_commands: [],
+          auto_moderation_rules: [],
+          guild_scheduled_events: []
+        };
       }
       if (
         get &&
@@ -232,32 +250,39 @@ export function protocol(config, gateway, changed = () => {}) {
         return [];
     }
     if (root === 'channels') {
-      const c = must(getChannel(id), 'Unknown channel. Copy the simulated channel ID.');
+      const c = getChannel(id);
+      must(c && !c.localParticipants, 'Unknown channel. Copy the simulated channel ID.');
       if (!resource) {
         if (del) return model.dropChannel(id);
-        if (!get) {
-          for (const k of [
-            'name',
-            'type',
-            'position',
-            'topic',
-            'nsfw',
-            'parent_id',
-            'permission_overwrites',
-            'rate_limit_per_user',
-            'user_limit'
-          ])
-            if (k in body) c[k] = body[k];
-          emit('CHANNEL_UPDATE', c);
-        }
+        if (!get) return model.editChannel(id, body);
         return c;
       }
       if (resource === 'typing') return;
       if (resource === 'permissions') {
-        c.permission_overwrites = c.permission_overwrites.filter((o) => o.id !== key);
-        if (!del) c.permission_overwrites.push({ id: key, ...body });
-        emit('CHANNEL_UPDATE', c);
+        const overwrites = c.permission_overwrites.filter((o) => o.id !== key);
+        if (!del) overwrites.push({ ...body, id: key });
+        model.editChannel(id, { permission_overwrites: overwrites });
         return;
+      }
+      if (resource === 'pins' || (resource === 'messages' && key === 'pins')) {
+        const list = s.messages.filter((m) => m.channel_id === id && !m.privateTo);
+        if (get) {
+          const pins = list
+            .filter((m) => m.pinned)
+            .sort((a, b) => Date.parse(b.pinned_at) - Date.parse(a.pinned_at));
+          if (resource === 'pins') return pins;
+          return {
+            items: pins.map((message) => ({ message, pinned_at: message.pinned_at })),
+            has_more: false
+          };
+        }
+        return model.pin(
+          must(
+            list.find((m) => m.id === (sub || key)),
+            'Unknown message'
+          ),
+          !del
+        );
       }
       if (resource === 'messages') {
         const messages = s.messages.filter((m) => m.channel_id === id && !m.privateTo);
@@ -339,7 +364,17 @@ export function protocol(config, gateway, changed = () => {}) {
         });
       if (sub === '@original' && ctx.deferred && !ctx.original && !del && !get)
         return model.respond(ctx, 4, body);
-      const msg = must(sub === '@original' ? ctx.original : s.messages.find((m) => m.id === sub));
+      const msg = must(
+        sub === '@original'
+          ? ctx.original
+          : s.messages.find(
+              (m) =>
+                m.id === sub &&
+                m.channel_id === ctx.cid &&
+                m.author.id === bid &&
+                (!m.privateTo || m.privateTo === ctx.uid)
+            )
+      );
       if (get) return msg;
       if (del) return model.deleteMessage(msg);
       return model.updateMessage(msg, body);

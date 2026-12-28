@@ -3,6 +3,7 @@ import ast
 import importlib
 import os
 import runpy
+import socket
 import sys
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -17,6 +18,11 @@ endpoint = urlsplit(api)
 def local_only(event, args):
     if event == "socket.connect":
         address = args[1]
+        # asyncio on Windows implements its wakeup pipe as a loopback socket pair.
+        if (sys.platform == "win32" and isinstance(address, tuple)
+                and address[0] in ("127.0.0.1", "::1")
+                and sys._getframe(1).f_code is getattr(socket.socketpair, "__code__", None)):
+            return
         if not isinstance(address, tuple) or address[:2] != ("127.0.0.1", endpoint.port):
             raise OSError("GuildReel: external connections are disabled")
 

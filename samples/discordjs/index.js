@@ -32,6 +32,10 @@ client.on(Events.GuildMemberAdd, (m) =>
 client.on(Events.MessageCreate, async (m) => {
   if (m.author.bot || !m.guild) return;
   if (m.content === '!ping') await m.reply('Pong from discord.js');
+  if (m.content === '!file')
+    await m.channel.send({
+      files: [{ attachment: Buffer.from('GuildReel attachment'), name: 'demo.txt' }]
+    });
   if (m.content === '!create')
     await m.guild.channels.create({ name: 'created-by-bot', type: ChannelType.GuildText });
   if (m.content === '!role') {

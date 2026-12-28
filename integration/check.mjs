@@ -65,6 +65,14 @@ try {
       }
       console.log('OK ticket visibility: owner, other member, moderator');
       if (js) {
+        await send('!file');
+        await waitFor(
+          () => s.messages.some((m) => m.attachments?.[0]?.filename === 'demo.txt'),
+          'bot attachment'
+        );
+        const attachment = s.messages.find((m) => m.attachments.length).attachments[0];
+        assert.equal(new URL(attachment.url).origin, host.origin);
+        assert.equal(await (await fetch(attachment.url)).text(), 'GuildReel attachment');
         await send('close', 0, {
           kind: 'click',
           mid: s.messages.find((m) => m.channel_id === ticket.id).id,

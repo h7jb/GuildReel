@@ -2,10 +2,11 @@ import http from 'node:http';
 import { randomBytes } from 'node:crypto';
 import { readFileSync, existsSync, realpathSync, statSync } from 'node:fs';
 import { join, resolve, basename, relative, isAbsolute, extname } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { spawn, execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { protocol } from './protocol.js';
+import { createInterface } from 'node:readline';
+import { protocol, serialize } from './protocol.js';
 import { BOT, GUILD, seedLobby, guildModel } from '../src/guild.js';
 const run = promisify(execFile);
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -38,23 +39,22 @@ export function project(dir, entry = '') {
   let pkg = {};
   if (existsSync(join(cwd, 'package.json')))
     pkg = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8').replace(/^\uFEFF/, ''));
-  const candidate = pkg.scripts?.start?.match(/^node\s+["']?([^"' ]+\.[cm]?[jt]s)["']?$/)?.[1];
+  const candidate = pkg.scripts?.start
+    ?.match(
+      /^(?:node|tsx|ts-node|nodemon)\s+(?:(?:--enable-source-maps|--no-warnings|--experimental-strip-types)\s+)*(?:"([^"]+)"|'([^']+)'|([^\s]+))$/
+    )
+    ?.slice(1)
+    .find(Boolean);
   const names = entry
     ? [entry]
     : [
         candidate,
         pkg.main,
-        'index.js',
-        'index.cjs',
-        'index.mjs',
-        'src/index.js',
-        'bot.js',
-        'main.js',
-        'dist/index.js',
-        'index.ts',
-        'src/index.ts',
-        'main.ts',
-        'bot.ts',
+        ...['js', 'cjs', 'mjs', 'ts', 'cts', 'mts'].flatMap((ext) =>
+          ['', 'src/', 'dist/', 'build/'].flatMap((dir) =>
+            ['index', 'bot', 'main', 'app', 'client', 'start'].map((base) => dir + base + '.' + ext)
+          )
+        ),
         'bot.py',
         'main.py',
         'app.py',
@@ -75,7 +75,15 @@ export function project(dir, entry = '') {
   const file = realpathSync(resolve(cwd, name));
   if (relative(cwd, file).startsWith('..') || isAbsolute(relative(cwd, file)))
     throw Error('Entry must be inside the project');
-  return { cwd, file, py: extname(file) === '.py', name: basename(cwd) };
+  if (
+    /\.[cm]?ts$/i.test(file) &&
+    !process.features.typescript &&
+    !process.allowedNodeEnvironmentFlags.has('--experimental-strip-types')
+  )
+    throw Error(
+      'TypeScript entry needs Node.js 22.6+ or compiled JavaScript. Running ' + process.version
+    );
+  return { cwd, file, py: extname(file).toLowerCase() === '.py', name: basename(cwd) };
 }
 function launch(spec, api, model) {
   const { file, cwd, py } = spec;
@@ -114,8 +122,11 @@ function launch(spec, api, model) {
     NODE_ENV: 'test'
   });
   let executable = process.execPath,
-    args = ['--require', join(root, 'runtime/node-adapter.cjs'), file];
-  if (/\.[cm]?ts$/i.test(file)) args.unshift('--experimental-strip-types');
+    args = process.allowedNodeEnvironmentFlags.has('--import')
+      ? ['--import', pathToFileURL(join(root, 'runtime/node-preload.mjs')).href, file]
+      : ['--require', join(root, 'runtime/node-adapter.cjs'), file];
+  if (/\.[cm]?ts$/i.test(file) && !process.features.typescript)
+    args.unshift('--experimental-strip-types');
   if (py) {
     const venv = ['.venv', 'venv']
       .map((n) => join(cwd, n, win ? 'Scripts/python.exe' : 'bin/python'))
@@ -130,11 +141,11 @@ function launch(spec, api, model) {
     windowsHide: true
   });
   for (const out of [child.stdout, child.stderr])
-    out.on('data', (chunk) => {
-      for (const line of chunk.toString().split(/\r?\n/).filter(Boolean).slice(-15))
+    createInterface({ input: out, crlfDelay: Infinity }).on('line', (line) => {
+      if (line.trim())
         model.log(
           line
-            .replaceAll(api, '[local]')
+            .replace(/\/sdk\/[0-9a-f]{48}/gi, '/sdk/[local]')
             .replace(/[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{4,}\.[A-Za-z0-9_-]{15,}/g, '[redacted]')
         );
     });
@@ -142,15 +153,21 @@ function launch(spec, api, model) {
 }
 // discord.py sends some snowflakes as JSON numbers. Keep their exact decimal digits.
 export function decode(text) {
-  return JSON.parse(text, (_k, v, context) =>
-    typeof v === 'number' && Number.isInteger(v) && !Number.isSafeInteger(v) ? context.source : v
+  // Node 18/20 do not pass source text to JSON revivers. Skip quoted strings,
+  // decimals and exponents so message text and ordinary numbers stay intact.
+  return JSON.parse(
+    text.replace(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g, (part) =>
+      /^-?\d{16,}$/.test(part) && !Number.isSafeInteger(Number(part)) ? '"' + part + '"' : part
+    )
   );
 }
-async function read(req) {
+const fileLimit = 8 * 1024 * 1024;
+async function read(req, storeFile) {
   const chunks = [];
   let bytes = 0;
   for await (const c of req) {
-    if ((bytes += c.length) > 2 ** 20) throw Error('Request too large');
+    if ((bytes += c.length) > (storeFile ? fileLimit + 2 ** 20 : 2 ** 20))
+      throw Error('Request too large');
     chunks.push(c);
   }
   if (!bytes) return {};
@@ -159,9 +176,14 @@ async function read(req) {
     const fd = await new Response(data, {
       headers: { 'content-type': req.headers['content-type'] }
     }).formData();
-    if ([...fd.keys()].some((k) => k !== 'payload_json'))
-      throw Error('Binary uploads not supported');
-    return decode(fd.get('payload_json') || '{}');
+    const body = decode(fd.get('payload_json') || '{}');
+    const files = [...fd.values()].filter((f) => typeof f !== 'string');
+    if (files.length) {
+      if (!storeFile || files.length > 10) throw Error('Unexpected attachments');
+      const payload = body.type && body.data ? body.data : body;
+      payload.attachments = await Promise.all(files.map(storeFile));
+    }
+    return body;
   }
   return decode(data.toString());
 }
@@ -180,6 +202,36 @@ export async function studio({ port = 0 } = {}) {
     server.listen(port, '127.0.0.1', ok);
   });
   origin = 'http://127.0.0.1:' + server.address().port;
+  // Random, session-only attachment URLs allow SDK downloads without leaking
+  // either the control key or the bot's private API path to message content.
+  const files = new Map();
+  let storedBytes = 0;
+  function fileStore(scope) {
+    return async (file) => {
+      if (file.size > fileLimit) throw Error('Attachment exceeds 8 MiB');
+      const bytes = Buffer.from(await file.arrayBuffer());
+      if (scope !== channel) throw Error('Expired session');
+      const path = '/files/' + random();
+      const type = /^image\/(png|jpeg|webp|gif)$/.test(file.type)
+        ? file.type
+        : 'application/octet-stream';
+      while (storedBytes + bytes.length > 32 * 1024 * 1024 || files.size >= 100) {
+        const oldest = files.keys().next().value;
+        storedBytes -= files.get(oldest).bytes.length;
+        files.delete(oldest);
+      }
+      storedBytes += bytes.length;
+      files.set(path, { bytes, type });
+      return {
+        id: scope.model.snow(),
+        filename: file.name,
+        size: bytes.length,
+        content_type: type,
+        url: origin + path,
+        proxy_url: origin + path
+      };
+    };
+  }
   const snapshot = () => ({
     data: channel.model.state,
     status,
@@ -210,6 +262,8 @@ export async function studio({ port = 0 } = {}) {
     if ((botId || BOT) === (guildId || GUILD)) throw Error('IDs must differ');
     guildModel({ guildId, botId, count: 1 });
     stop();
+    files.clear();
+    storedBytes = 0;
     epoch++;
     active = spec;
     status = spec ? 'starting' : 'demo';
@@ -237,11 +291,14 @@ export async function studio({ port = 0 } = {}) {
         members: previous.members,
         owner_id: previous.owner_id,
         roles: previous.roles,
+        profiles: previous.profiles,
+        audit: previous.audit,
         bans: previous.bans,
-        channels: previous.channels.filter((c) => c.type !== 1)
+        channels: previous.channels.filter((c) => c.guild_id)
       });
       for (const c of old.channels) c.last_message_id = null;
       old.members.find((x) => x.user.id === m.state.bot.id).user = m.state.bot;
+      old.roles.find((r) => r.tags?.bot_id === m.state.bot.id).name = m.state.bot.username;
       Object.assign(m.state, old);
       m.log('Reused virtual members, bans, roles and channels.');
     }
@@ -275,13 +332,13 @@ export async function studio({ port = 0 } = {}) {
     ws.handleUpgrade(req, socket, head, (s) => ws.emit('connection', s, req));
   });
   async function handle(req, res) {
-    const reply = (code, data) => {
+    const reply = (code, data, version) => {
       res.writeHead(code, {
         'Content-Type': code === 204 ? 'text/plain' : 'application/json',
         'Cache-Control': 'no-store',
         'X-Content-Type-Options': 'nosniff'
       });
-      res.end(data === undefined ? '' : JSON.stringify(data));
+      res.end(data === undefined ? '' : serialize(data, version));
     };
     let rest = false;
     try {
@@ -291,13 +348,24 @@ export async function studio({ port = 0 } = {}) {
       )
         return reply(403, { message: 'Forbidden' });
       const url = new URL(req.url, origin);
+      if (req.method === 'GET' && files.has(url.pathname)) {
+        const { bytes, type } = files.get(url.pathname);
+        res.writeHead(200, {
+          'Content-Type': type,
+          'Cache-Control': 'no-store',
+          'X-Content-Type-Options': 'nosniff',
+          'Content-Security-Policy': "default-src 'none'; sandbox",
+          'Content-Disposition': type.startsWith('image/') ? 'inline' : 'attachment'
+        });
+        return res.end(bytes);
+      }
       if (req.method === 'GET' && ['/', '/index.html', '/reels.html'].includes(url.pathname)) {
         res.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
           'Referrer-Policy': 'no-referrer',
           'Content-Security-Policy':
-            "default-src 'none'; script-src 'unsafe-inline'; img-src data:; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+            "default-src 'none'; script-src 'unsafe-inline'; img-src 'self' data:; style-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
         });
         return res.end(
           url.pathname === '/reels.html' ? readFileSync(join(root, 'docs/reels.html')) : ui
@@ -306,15 +374,17 @@ export async function studio({ port = 0 } = {}) {
       if (apiPath && child && url.pathname.startsWith(apiPath + '/api/')) {
         rest = true;
         const scope = channel;
-        const body = await read(req);
+        const body = await read(req, fileStore(scope));
         if (scope !== channel) return reply(409, { message: 'Expired' });
-        const route = url.pathname.slice(apiPath.length + 5).replace(/^v\d+\//, '');
+        const raw = url.pathname.slice(apiPath.length + 5);
+        const version = Number(raw.match(/^v(\d+)\//)?.[1]);
+        const route = raw.replace(/^v\d+\//, '');
         const data = scope.rest(req.method, route, body, url.searchParams);
-        return reply(data === undefined ? 204 : 200, data);
+        return reply(data === undefined ? 204 : 200, data, version);
       }
       if (req.method !== 'POST' || req.headers['x-guildreel'] !== key)
         return reply(403, { message: 'Open the URL printed by GuildReel.' });
-      const b = await read(req);
+      const b = await read(req, url.pathname === '/input' ? fileStore(channel) : null);
       switch (url.pathname) {
         case '/snapshot':
           if (b.since === epoch + ':' + channel.model.state.revision) return reply(204);
@@ -337,7 +407,7 @@ export async function studio({ port = 0 } = {}) {
           break;
         case '/input':
           if (b.epoch !== epoch) throw Error('Session changed. Please retry.');
-          channel.model.input(b.action, status === 'demo');
+          channel.model.input({ ...b.action, attachments: b.attachments }, status === 'demo');
           break;
         default:
           return reply(404, { message: 'Unknown route' });

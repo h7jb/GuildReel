@@ -1,11 +1,26 @@
 const $ = (id) => document.getElementById(id);
 function face(index, size = 39) {
-  const color = ['#ffad8d', '#77dfc9', '#ffda84', '#56b6f6'][index];
+  const color = [
+    '#ffad8d',
+    '#77dfc9',
+    '#ffda84',
+    '#56b6f6',
+    '#d0abff',
+    '#ff829f',
+    '#93bafa',
+    '#f8be76',
+    '#8ee2e5'
+  ][index];
   const shapes = [
     '<path d="M4 28V17L6 6l9 6h10l9-6 2 12v10" fill="#492b40"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#ffdfbc"/>',
     '<path d="M4 25q1-11 6-13Q6 3 12 3q5 0 5 8h6q0-8 6-8 5 0 2 10 6 5 5 14" fill="#23545b"/><ellipse cx="20" cy="24" rx="14" ry="11" fill="#acf3dc"/>',
     '<rect x="5" y="12" width="30" height="23" rx="10" fill="#fff0b7"/><path d="M4 16Q5 2 19 4q14-1 16 12H2" fill="#884c33"/><path d="M6 16h32" stroke="#4d3433" stroke-width="3"/>',
-    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#153249"/><path d="M20 10V5" stroke="#153249" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>'
+    '<rect x="4" y="10" width="32" height="23" rx="9" fill="#153249"/><path d="M20 10V5" stroke="#153249" stroke-width="2"/><circle cx="20" cy="5" r="2.5" fill="#fff"/>',
+    '<path fill="#634988" d="M6 32Q0 4 18 9L27 4 26 10Q39 13 34 33Z"/><ellipse cx="20" cy="24" rx="13" ry="11" fill="#ffebdf"/>',
+    '<circle cx="9" cy="12" r="6" fill="#75335c"/><circle cx="31" cy="12" r="6" fill="#75335c"/><ellipse cx="20" cy="23" rx="16" ry="13" fill="#fff3df"/><ellipse cx="20" cy="28" rx="7" ry="5" fill="#f8bbba"/>',
+    '<ellipse cx="20" cy="22" rx="15" ry="14" fill="#284d91"/><path fill="#e6f4ff" d="M8 27Q9 13 20 17Q31 13 32 27Q19 44 8 27"/>',
+    '<path d="M4 28V9l11 6h10l11-6v19" fill="#b95226"/><ellipse cx="20" cy="24" rx="15" ry="11" fill="#fff0cd"/><path d="M16 13l4 8 4-8" fill="#b95226"/>',
+    '<path d="M9 14Q7-3 15 4l3 10h4l3-10q8-7 6 10c15 28-37 28-22 0" fill="#fff9f3"/>'
   ];
   return (
     '<svg aria-hidden="true" width="' +
@@ -25,6 +40,30 @@ function face(index, size = 39) {
 }
 
 const paths = {
+  bell: 'M4 16h16l-2-4V9A6 6 0 0 0 6 9v3zM10 20q2 2 4 0M12 2v1',
+  mutebell: 'M3 3l18 18M6 7v5l-2 4h12M10 20q2 2 4 0M10 3q8-1 8 6v3',
+  inbox: 'M3 13l3-9h12l3 9v6H3zM3 13h5l2 3h4l2-3h5',
+  bookmark: 'M6 3h12v18l-6-4-6 4z',
+  star: 'M12 2l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z',
+  addUser: 'M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 20q0-6 7-6t7 6M16 9h6M19 6v6',
+  embed: 'M3 3h18v18H3zM7 3v18M11 8h6M11 12h6M11 16h3',
+  apps: 'M3 3h7v7H3zM3 14h7v7H3zM14 14h7v7h-7zM17 3v7M14 6.5h7',
+
+  gear: 'M10 2h4l.6 2.7 2 .9L19 4.3l2.7 3-1.4 2.3.7 2.1 2 1-.8 3.8-2.7.2-1.4 1.7.4 2.4-3.4 1.6-1.9-2h-2.4l-1.9 2-3.4-1.6.4-2.4-1.4-1.7-2.7-.2L1 12.7l2-1 .7-2.1-1.4-2.3L5 4.3l2.4 1.3 2-.9z M15.5 12a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0',
+  mic: 'M9 5a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0zM5 11a7 7 0 0 0 14 0M12 18v4',
+  phones: 'M3 16v-4a9 9 0 0 1 18 0v4M3 13h4v8H5a2 2 0 0 1-2-2zm18 0h-4v8h2a2 2 0 0 0 2-2z',
+  pin: 'M14 2l8 8m-2-2-6 7-.5 4L5 10.5l4-.5 7-6M9 15l-7 7',
+  chat: 'M21 12a9 9 0 0 1-13 8l-6 2 2-6a9 9 0 1 1 17-4ZM8 12h.1M12 12h.1M16 12h.1',
+  at: 'M16 8v5a2.5 2.5 0 0 0 5 0v-1a9 9 0 1 0-4 7.5M16 12a4 4 0 1 0-8 0 4 4 0 1 0 8 0',
+  pen: 'M14 5l5 5M3 21l5-1L21 7q1-1 0-2l-2-2q-1-1-2 0L4 16Z',
+  up: 'M6 15l6-6 6 6',
+  back: 'M10 5 3 12l7 7M3 12h18',
+  reply: 'M10 6 3 12l7 6v-4c5 0 8 0 11 5 0-7-2-10-11-10z',
+  check: 'M4 12l5 5L20 6',
+  more: 'M5 12h.25M12 12h.25M19 12h.25',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  clock: 'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0M12 6v6l4 2',
+  announce: 'M3 9h6l11-5v16L9 15H3ZM7 15l2 6h3l-1-5',
   terminal: 'M3 4h18v16H3z M7 9l3 3-3 3m6 0h4',
   help: 'M21.5 12a9.5 9.5 0 1 1-19 0 9.5 9.5 0 1 1 19 0 M9 9a3 3 0 1 1 4 2.8q-1 .4-1 2M12 17v.1',
   bot: 'M5 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2M12 7V3H9M8 12v3m8-3v3M1 12v4m22-4v4',
@@ -82,8 +121,7 @@ const main = document.querySelector('main'),
   dialog = $('dialog'),
   draft = $('draft'),
   stream = $('stream');
-const closed = new Set(),
-  unread = new Set();
+const closed = new Set();
 const member = (id) => s.members.find((m) => m.user.id === id);
 const channel = (id) => s.channels.find((c) => c.id === id);
 const titleOf = (m) => m?.nick || m?.user.username;
@@ -104,14 +142,16 @@ function toast(message) {
   toastTimer = setTimeout(() => ($('toast').hidden = true), 3500);
 }
 function failed(e) {
-  if (dialog.open && $('err')) $('err').textContent = e.message;
+  if (floating?.open) floating.querySelector('.err').textContent = e.message;
+  else if (dialog.open && $('err')) $('err').textContent = e.message;
   else toast(e.message);
 }
 async function request(path, body = {}) {
+  const upload = body instanceof FormData;
   const r = await fetch('/' + path, {
     method: 'POST',
-    headers: { 'X-GuildReel': key, 'Content-Type': 'application/json' },
-    body: JSON.stringify(body)
+    headers: { 'X-GuildReel': key, ...(!upload && { 'Content-Type': 'application/json' }) },
+    body: upload ? body : JSON.stringify(body)
   });
   if (r.status === 204) return;
   const data = await r.json();
@@ -127,20 +167,20 @@ function apply(snapshot) {
     return;
   const fresh = epoch !== snapshot.epoch;
   if (fresh) {
+    closeFloat();
+    actions.detach();
+    replyId = '';
     uid = cid = null;
     closed.clear();
-    unread.clear();
+
     modalId = null;
     draft.value = '';
     $('search').value = '';
-  } else {
-    for (const c of snapshot.data.channels)
-      if (c.id !== cid && (!channel(c.id) || channel(c.id)?.last_message_id !== c.last_message_id))
-        unread.add(c.id);
   }
   const prev = status;
   ({ epoch, data: s, status, project: projectName } = snapshot);
 
+  if (fresh) resetDesktop();
   revision = s.revision;
   if (status === 'exited' && prev !== status) {
     $('console').hidden = false;
@@ -155,11 +195,15 @@ function demo(config) {
 }
 async function act(kind, value, other = {}) {
   const action = { kind, value, uid, cid, ...other };
-  if (key) apply(await request('input', { action, epoch }));
+  const file = kind === 'send' && $('upload').files[0];
+  if (key && file) {
+    const body = new FormData();
+    body.set('payload_json', JSON.stringify({ action, epoch }));
+    body.set('files[0]', file);
+    apply(await request('input', body));
+  } else if (key) apply(await request('input', { action, epoch }));
   else {
-    const prev = new Set(s.channels.map((c) => c.id));
     sim.input(action, true);
-    for (const c of s.channels) if (!prev.has(c.id)) unread.add(c.id);
     render();
   }
 }
@@ -174,31 +218,35 @@ async function sync() {
   setTimeout(sync, document.hidden ? 1500 : 380);
 }
 function avatar(user, size = 35) {
+  const custom = s.profiles[user.id]?.avatar;
+  if (custom)
+    return `<img class="avatar" width="${size}" height="${size}" alt="" src="${html(custom)}">`;
   const n = seedNames.indexOf(user.username);
-  if (user.bot || (n >= 0 && n < 3)) return face(user.bot ? 3 : n, size);
+  if (user.bot || (n >= 0 && n < 8)) return face(user.bot ? 3 : n < 3 ? n : n + 1, size);
   const bg = ['#a95648', '#286da3', '#357f70', '#996230', '#b34e68', '#29788b'][
     Number(user.id.slice(-3)) % 6
   ];
   return `<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="20" fill="${bg}"/><text x="20" y="26" font-size="18" font-weight="600" fill="#fff" text-anchor="middle">${html([...user.username][0]?.toUpperCase())}</text></svg>`;
 }
-const portrait = (u) =>
-  `<span class="portrait ${u.bot && status !== 'online' && status !== 'demo' ? 'off' : ''}">${avatar(u)}</span>`;
+const portrait = (u, size = 34) =>
+  `<span class="portrait ${presenceOf(u)}">${avatar(u, size)}</span>`;
 function tint(m) {
   const r = s.roles
     .filter((r) => m?.roles.includes(r.id) && r.color)
     .sort((a, b) => b.position - a.position)[0];
-  return m?.user.bot ? '#66bfff' : r ? color(r.color) : '';
+  return r ? color(r.color) : '';
 }
 const color = (n) => '#' + (Number(n) & 0xffffff).toString(16).padStart(6, '0');
 const button = (act, label, id = '', cls = 'plain') =>
   `<button type="button" class="${cls}" data-act="${act}" data-id="${html(id)}">${label}</button>`;
 function person(m) {
   const u = m.user;
+  const activity = isTimedOut(m) ? tr('Timed out', 'مهلة مؤقتة') : activityOf(u);
   return button(
-    u.bot ? 'bot' : 'person',
-    `${portrait(u)}<span style="color:${tint(m)}">${html(titleOf(m))}</span>${u.id === s.owner_id ? '<i style="color:#ffca65">' + icon('crown', 15) + '</i>' : ''}${u.bot ? '<span class="badge">APP</span>' : ''}${uid === u.id ? '<span class="me">' + tr('YOU', 'أنت') + '</span>' : ''}`,
+    'person',
+    `${portrait(u)}<span class="memberName" style="color:${tint(m)}">${html(titleOf(m))}${activity ? '<small>' + html(activity) + '</small>' : ''}</span>${u.id === s.owner_id ? '<i style="color:#ffca65">' + icon('crown', 15) + '</i>' : ''}${u.bot ? '<span class="badge">APP</span>' : ''}${uid === u.id ? '<span class="me">' + tr('YOU', 'أنت') + '</span>' : ''}`,
     u.id,
-    'person'
+    'person ' + presenceOf(u)
   );
 }
 const appStatus = () =>
@@ -212,30 +260,46 @@ const appStatus = () =>
   })[status];
 function group(id, title, items, voice = false) {
   return (
-    `<div class="group">${button('toggle', icon('down', 14) + ' ' + html(title), id, '')}<button data-act="addChannel" data-id="${html(id)}" title="${tr('Create channel', 'إنشاء قناة')}">${icon('plus', 17)}</button></div>` +
+    `<div class="group">${button('toggle', html(title) + icon('down', 14), id, '')}<button data-act="addChannel" data-id="${html(id)}" title="${tr('Create channel', 'إنشاء قناة')}">${icon('plus', 17)}</button></div>` +
     (closed.has(id)
       ? ''
       : items
+          .filter((c) => c.id === cid || !box().hideMuted || !mutedChannel(c))
           .map((c) => {
             const v = [2, 13].includes(c.type),
               who = s.voice_states.filter((x) => x.channel_id === c.id);
             return (
+              '<div class="channelRow">' +
               button(
                 v ? 'voice' : 'channel',
                 icon(
-                  v
-                    ? 'sound'
-                    : c.permission_overwrites?.some((o) => BigInt(o.deny || 0) & 1024n)
-                      ? 'lock'
-                      : 'hash',
+                  c.type === 5 || c.name === 'announcements'
+                    ? 'announce'
+                    : c.type === 1
+                      ? 'at'
+                      : v
+                        ? 'sound'
+                        : c.permission_overwrites?.some((o) => BigInt(o.deny || 0) & 1024n)
+                          ? 'lock'
+                          : 'hash',
                   21
                 ) +
                   '<span>' +
                   html(c.name) +
-                  '</span>',
+                  '</span>' +
+                  badge(activity.counts.get(c.id)?.pings),
                 c.id,
-                'item ' + (cid === c.id ? 'active' : unread.has(c.id) ? 'new' : '')
+                'item ' +
+                  (cid === c.id
+                    ? 'active'
+                    : mutedChannel(c)
+                      ? 'muted'
+                      : activity.counts.has(c.id)
+                        ? 'new'
+                        : '')
               ) +
+              control('channelInfo', 'gear', tr('Edit Channel', 'تعديل القناة'), c.id) +
+              '</div>' +
               who
                 .map((v) => `<small class="voice">${html(titleOf(member(v.user_id)))}</small>`)
                 .join('')
@@ -247,9 +311,12 @@ function group(id, title, items, voice = false) {
 function panels() {
   const me = member(uid),
     view = s.channels.filter(visible);
+  showDock(me);
+  if (homeView()) return homePanels(view);
   $('guild').textContent = s.name;
   $('location').innerHTML =
-    icon(key ? 'terminal' : 'globe', 15) + '<span>' + html(s.name) + '</span>';
+    document.querySelector('.server svg').outerHTML + '<span>' + html(s.name) + '</span>';
+  view.sort((a, b) => a.position - b.position);
   const cats = view.filter((c) => c.type === 4),
     roots = view.filter((c) => !cats.some((k) => k.id === c.parent_id));
   let items =
@@ -269,6 +336,15 @@ function panels() {
       '',
       'item top'
     );
+  items +=
+    button('roles', icon('users') + '<span>' + roleTitle() + '</span>', '', 'item top') + '<hr>';
+  if (status === 'demo' && !s.channels.some((c) => c.supportDesk))
+    items += button(
+      'support',
+      icon('folder') + '<span>' + tr('Support Center', 'مركز الدعم') + '</span>' + icon('plus', 15),
+      '',
+      'item top'
+    );
   items += group(
     'text',
     tr('Text Channels', 'القنوات النصية'),
@@ -285,8 +361,6 @@ function panels() {
     tr('Voice Channels', 'القنوات الصوتية'),
     roots.filter((c) => [2, 13].includes(c.type))
   );
-  const dms = view.filter((c) => c.type === 1);
-  if (dms.length) items += group('dm', tr('Direct Messages', 'الرسائل الخاصة'), dms);
   const inCall = s.voice_states.find((v) => v.user_id === uid);
   if (inCall) items += button('leave', tr('Disconnect', 'قطع الاتصال'), '', 'plain');
   $('channels').innerHTML = items;
@@ -300,59 +374,17 @@ function panels() {
           : button('bot', tr('Folder', 'المجلد'), '', 'action')) +
         '</div>'
       : button('bot', icon('folder', 17) + tr('Run my bot', 'تشغيل بوتي'), '', 'action'));
-  $('profile').innerHTML =
-    button(
-      'actors',
-      portrait(me.user) +
-        '<div><b class="profileName">' +
-        html(titleOf(me)) +
-        '</b><small>' +
-        tr('Switch member', 'تبديل العضو') +
-        '</small></div>',
-      '',
-      'actor'
-    ) +
-    button('actors', icon('swap'), '', '') +
-    button('settings', icon('sliders'), '', '');
-  const other = s.members.filter((m) => !m.user.bot);
-  const mods = other.filter((m) => m.roles.includes(MOD) || m.user.id === s.owner_id);
-  const regular = other.filter((m) => !mods.includes(m));
-  const list = (name, members) =>
-    members.length
-      ? '<div class="group">' +
-        name +
-        ' — ' +
-        members.length +
-        '</div>' +
-        members.map(person).join('')
-      : '';
-  $('members').innerHTML =
-    `<div class="section-title">${tr('Members', 'الأعضاء')} · ${s.members.length}<button data-act="add" title="${tr('Add member', 'إضافة عضو')}">${icon('plus')}</button></div>` +
-    list(tr('Apps', 'التطبيقات'), [member(s.bot.id)]) +
-    list(tr('Moderators', 'المشرفون'), mods) +
-    list(tr('Online', 'متصل'), regular);
-}
-function formatted(v) {
-  return html(v)
-    .replace(/&lt;(@!?|#|@&amp;)(\d+)&gt;/g, (_, type, id) => {
-      const ch = channel(id);
-      if (type === '#')
-        return ch && visible(ch) ? button('channel', '#' + html(ch.name), id, 'jump') : '#unknown';
-      const label =
-        type === '@&amp;' ? s.roles.find((r) => r.id === id)?.name : titleOf(member(id));
-      return '<span class="mention">@' + html(label || 'unknown') + '</span>';
-    })
-    .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>')
-    .replace(/\x60([^\x60\n]+)\x60/g, '<code>$1</code>');
+  showMembers();
 }
 function components(list, mid) {
   return (list || [])
     .map((row) => {
-      if (row.type === 10) return '<div class="copy">' + formatted(row.content) + '</div>';
-      if (row.type === 17) return components(row.components, mid);
+      if ([9, 10, 11, 12, 14, 17].includes(row.type)) return richComponent(row, mid);
       const out = (row.components || [row])
         .map((c) => {
           const attrs = `data-mid="${html(mid)}" data-id="${html(c.custom_id)}" ${c.disabled || !c.custom_id ? 'disabled' : ''}`;
+          if (c.type === 2 && c.style === 5 && !c.disabled)
+            return richLink(c.url, html(c.label || c.url) + ' ↗', 'plain');
           if (c.type === 2)
             return `<button data-act="component" ${attrs} class="${['plain', 'action', 'plain', 'action success', 'danger'][c.style] || 'plain'}">${html([c.emoji?.name, c.label].filter(Boolean).join(' '))}</button>`;
           if ([3, 5, 6, 7, 8].includes(c.type)) {
@@ -362,7 +394,11 @@ function components(list, mid) {
             if ([6, 7].includes(c.type))
               opts = opts.concat(s.roles.map((r) => ({ label: r.name, value: r.id })));
             if (c.type === 8)
-              opts = s.channels.filter(visible).map((ch) => ({ label: ch.name, value: ch.id }));
+              opts = s.channels
+                .filter((ch) => !isDM(ch) && visible(ch))
+                .map((ch) => ({ label: ch.name, value: ch.id }));
+            if (c.max_values > 1 || c.min_values === 0)
+              return `<button class="plain" data-act="multi" ${attrs}>${html(c.placeholder || tr('Choose options', 'اختر الخيارات'))} ${icon('down', 15)}</button><template><select>${opts.map((o) => `<option value="${html(o.value)}">${html(o.label)}</option>`).join('')}</select></template>`;
             return `<select ${attrs}><option value="">${html(c.placeholder || 'Select…')}</option>${opts.map((o) => `<option value="${html(o.value)}">${html(o.label)}</option>`).join('')}</select>`;
           }
           return '';
@@ -372,44 +408,106 @@ function components(list, mid) {
     })
     .join('');
 }
-function messageView(m) {
+function messageView(m, index, messages) {
   const u = m.author,
     me = member(u.id);
-  const sections = (m.embeds || [])
-    .map(
-      (e) =>
-        `<div class="embed" style="border-color:${e.color ? color(e.color) : '#41a5ef'}">${e.author ? '<small>' + html(e.author.name) + '</small>' : ''}${e.title ? '<strong>' + formatted(e.title) + '</strong>' : ''}${formatted(e.description)}${e.fields?.length ? '<div class="fields">' + e.fields.map((f) => '<div><b>' + html(f.name) + '</b>' + formatted(f.value) + '</div>').join('') + '</div>' : ''}${e.footer ? '<p><small>' + html(e.footer.text) + '</small></p>' : ''}</div>`
+  const sections = (m.embeds || []).map((e) => embedView(e, m)).join('');
+  const prev = messages[index - 1];
+  const ref = demoContent(m.referenced_message);
+  const grouped =
+    prev &&
+    !ref &&
+    !m.privateTo &&
+    !prev.privateTo &&
+    prev.author.id === u.id &&
+    Date.parse(m.timestamp) - Date.parse(prev.timestamp) < 7 * 60000 &&
+    dateText(prev.timestamp) === dateText(m.timestamp);
+  const time = new Date(m.timestamp).toLocaleTimeString(ar ? 'ar' : 'en', {
+    hour: 'numeric',
+    minute: '2-digit'
+  });
+  const name = html(titleOf(me) || u.username);
+  const reply = ref
+    ? button(
+        'locate',
+        icon('reply', 14) +
+          avatar(ref.author, 16) +
+          '<b>' +
+          html(ref.author.username) +
+          '</b><span>' +
+          html(ref.content || ref.embeds[0]?.title) +
+          '</span>',
+        ref.id,
+        'reference'
+      )
+    : '';
+  const reactions = (m.reactions || [])
+    .map((r) =>
+      button(
+        'quickReact',
+        html(r.emoji.name) + ' ' + Number(r.count),
+        r.emoji.name,
+        'reaction ' + (r.users?.includes(uid) ? 'mine' : '')
+      )
     )
     .join('');
-  return `<article class="msg ${m.privateTo ? 'private' : ''}">${avatar(u, 41)}<div><div class="author"><b style="color:${tint(me)}">${html(titleOf(me) || u.username)}</b>${u.bot ? '<em>APP</em>' : ''}<small>${new Date(m.timestamp).toLocaleTimeString(ar ? 'ar' : 'en', { hour: 'numeric', minute: '2-digit' })}</small>${m.edited_timestamp ? '<small>' + tr('(edited)', '(معدلة)') + '</small>' : ''}<span class="grow"></span>${button('msgMenu', '•••', m.id, 'options')}${m.privateTo ? '<small>' + tr('Only you can see this', 'ظاهرة لك فقط') + '</small>' : ''}</div><div class="copy" dir="auto">${formatted(m.content)}</div>${sections}${components(m.components, m.id)}${(m.reactions || []).map((r) => '<small>' + html(r.emoji.name) + ' ' + Number(r.count) + '</small>').join('')}</div></article>`;
+  const divider =
+    prev && dateText(m.timestamp) !== dateText(prev.timestamp)
+      ? '<div class="line"><small>' + dateText(m.timestamp) + '</small></div>'
+      : '';
+  return (
+    divider +
+    `<article id="message-${m.id}" data-id="${m.id}" class="msg ${m.privateTo ? 'private' : ''} ${grouped ? 'grouped' : ''}">
+    ${button('person', avatar(u, 40), u.id, 'msgAvatar')}
+    <div>${reply}<div class="author">
+    <button class="authorName" data-act="person" data-id="${u.id}" style="color:${tint(me)}">${name}</button>
+    ${u.bot ? '<em>APP</em>' : ''}<small>${time}</small>${m.pinned ? icon('pin', 13) : ''}
+    ${m.privateTo ? '<small>' + tr('Only you can see this', 'ظاهرة لك فقط') + '</small>' : ''}</div>
+    <div class="copy" dir="auto">${formatted(m.content)}${m.edited_timestamp ? ' <small>' + tr('(edited)', '(معدلة)') + '</small>' : ''}</div>${sections}${attachments(m)}${components(m.components, m.id)}${reactions}
+    <div class="options">${control('bookmark', 'bookmark', saveLabel(m.id), m.id, box().saved.has(m.id) ? 'marked' : '')}${!m.privateTo ? control('reply', 'reply', tr('Reply', 'رد'), m.id) : ''}${control('msgMenu', 'more', tr('More', 'المزيد'), m.id)}</div>
+    </div></article>`
+  );
 }
 function chat(bottom = false) {
+  if (cid === 'friends') return;
   const c = channel(cid),
     q = $('search').value.trim().toLowerCase();
   const stick = bottom || stream.scrollHeight - stream.scrollTop - stream.clientHeight < 110;
-  $('channel').textContent = c?.name || tr('No channel', 'لا توجد قناة');
+  renderReply();
+  $('channelIcon').innerHTML = icon(
+    isDM(c) ? 'at' : c?.type === 5 || c?.name === 'announcements' ? 'announce' : 'hash',
+    22
+  );
+  $('channel').textContent = isDM(c) ? dmName(c) : c?.name || tr('No channel', 'لا توجد قناة');
   $('topic').textContent =
     c?.topic ||
     (c?.permission_overwrites?.length
       ? tr('Restricted channel', 'قناة مقيدة')
-      : tr('Virtual server', 'سيرفر افتراضي'));
-  const messages = s.messages.filter(
-    (m) =>
-      m.channel_id === cid &&
-      (!m.privateTo || m.privateTo === uid) &&
-      (!q ||
-        [m.content, m.author.username, JSON.stringify(m.embeds)]
-          .join(' ')
-          .toLowerCase()
-          .includes(q))
-  );
-  const greet = c
-    ? ar
-      ? 'أهلاً بك في #' + html(c.name)
-      : 'Welcome to #' + html(c.name) + '!'
-    : tr('Create a text channel', 'أنشئ قناة نصية');
-  const tip =
-    status === 'demo' && c?.name === 'general'
+      : c?.name === 'general'
+        ? tr('Chat, questions & support', 'دردشة وأسئلة ودعم')
+        : '');
+  const messages = s.messages
+    .map(demoContent)
+    .filter(
+      (m) =>
+        m.channel_id === cid &&
+        (!m.privateTo || m.privateTo === uid) &&
+        (!q ||
+          [m.content, m.author.username, JSON.stringify(m.embeds)]
+            .join(' ')
+            .toLowerCase()
+            .includes(q))
+    );
+  const greet = isDM(c)
+    ? html(dmName(c))
+    : c
+      ? ar
+        ? 'أهلاً بك في <bdi dir="ltr">#' + html(c.name) + '</bdi>'
+        : 'Welcome to #' + html(c.name) + '!'
+      : tr('Create a text channel', 'أنشئ قناة نصية');
+  const tip = isDM(c)
+    ? tr('This is the beginning of your direct messages.', 'هذه بداية الرسائل الخاصة.')
+    : status === 'demo' && c?.name === 'general'
       ? tr(
           'Try /ping or /ticket, or choose a member to test their permissions.',
           'جرّب ‎/ping أو ‎/ticket أو اختر عضوا لاختبار صلاحياته.'
@@ -418,7 +516,7 @@ function chat(bottom = false) {
   $('chat').innerHTML =
     (q
       ? '<div class="intro">' + messages.length + ' ' + tr('results', 'نتائج') + '</div>'
-      : `<div class="intro"><i>${icon('hash', 47)}</i><h1>${greet}</h1><p>${tip}</p></div>`) +
+      : `<div class="intro">${isDM(c) ? dmAvatar(c, 76) : '<i>' + icon('hash', 47) + '</i>'}<h1>${greet}</h1><p>${tip}</p></div>`) +
     (messages.length
       ? '<div class="line"><small>' +
         new Date(messages[0].timestamp).toLocaleDateString(ar ? 'ar' : 'en', {
@@ -431,28 +529,44 @@ function chat(bottom = false) {
     messages.map(messageView).join('');
   if (stick) stream.scrollTop = stream.scrollHeight;
   draft.disabled = !c || !(permissionsFor(s, uid, c) & 2048n);
+  draft.dir = draft.value ? 'auto' : ar ? 'rtl' : 'ltr';
   draft.placeholder = draft.disabled
     ? tr('You cannot send messages here', 'لا يمكنك الإرسال هنا')
-    : tr('Message #', 'رسالة إلى #') + c.name;
+    : isDM(c)
+      ? tr('Message @', 'رسالة إلى ‎@') + dmName(c)
+      : tr('Message #', 'رسالة إلى ‎#') + c.name;
   $('sendBtn').disabled = draft.disabled;
+  for (const el of $('send').querySelectorAll('button[type=button]')) el.disabled = draft.disabled;
 }
 function render(bottom = false) {
-  if (!member(uid)) uid = s.members.find((m) => !m.user.bot).user.id;
-  if (!texts().some((c) => c.id === cid)) {
-    cid = texts()[0]?.id;
+  if (!member(uid)) {
+    uid = s.members.find((m) => !m.user.bot).user.id;
+    draft.value = replyId = $('search').value = '';
+    actions.detach();
+    actions.closeNotice();
+    closeFloat();
+    if (isDM(channel(cid))) cid = 'friends';
+  }
+  if (cid !== 'friends' && !texts().some((c) => c.id === cid)) {
+    cid = texts().find((c) => !isDM(c))?.id;
+    restoreDraft();
+    actions.detach();
+    $('search').value = '';
     bottom = true;
   }
-  unread.delete(cid);
-  $('search').placeholder = tr('Search', 'البحث');
+  desktopState(bottom);
   panels();
   chat(bottom);
   $('output').textContent = s.logs.join('\n') || tr('No activity yet.', 'لا توجد سجلات بعد.');
   $('console').scrollTop = $('console').scrollHeight;
   const modal = s.modals[uid];
-  if (!dialog.open && modal && modalId !== modal.custom_id) showModal(modal);
+  refreshFloat();
+  if (!dialog.open && !floating.open && modal && modalId !== modal.custom_id) showModal(modal);
 }
 
 function popup(title, content, submit = '', save) {
+  closeFloat();
+  dialog.className = '';
   dialog.oncancel = null;
   dialog.innerHTML = `<form id="editor"><div class="row"><h2>${html(title)}</h2><span class="grow"></span>${button('close', icon('x'), '', '')}</div>${content}<div id="err" class="err" role="alert"></div>${submit ? '<div class="end">' + button('close', tr('Cancel', 'إلغاء')) + '<button class="action">' + html(submit) + '</button></div>' : ''}</form>`;
   if (!dialog.open) dialog.showModal();
@@ -513,15 +627,15 @@ function botDialog() {
   if (!key) {
     popup(
       tr('Run a local bot', 'شغّل بوتك محليًا'),
-      `<p>${tr('This page runs the demo bot. To choose a folder and start a real project, run GuildReel locally.', 'هذه الصفحة للبوت التجريبي. لاختيار مجلد بوتك وتشغيله، شغّل GuildReel على جهازك.')}</p>${download()}<p>${tr('Install Node.js 22 or newer, extract the ZIP and double-click Start-GuildReel.cmd on Windows. Or run these commands in the extracted folder.', 'ثبّت Node.js 22 أو أحدث، فك الضغط وافتح Start-GuildReel.cmd على ويندوز. أو شغّل الأوامر التالية من المجلد.')}</p><code>npm ci --ignore-scripts
+      `<p>${tr('This page runs the demo bot. To choose a folder and start a real project, run GuildReel locally.', 'هذه الصفحة للبوت التجريبي. لاختيار مجلد بوتك وتشغيله، شغّل GuildReel على جهازك.')}</p>${download()}<p>${tr('Install Node.js 18.18 or newer, extract the ZIP and double-click Start-GuildReel.cmd on Windows. Or run these commands in the extracted folder.', 'ثبّت Node.js 18.18 أو أحدث، فك الضغط وافتح Start-GuildReel.cmd على ويندوز. أو شغّل الأوامر التالية من المجلد.')}</p><code>npm ci --ignore-scripts
 npm start</code><p>${tr('Use a trusted project with its dependencies installed. Keep real tokens out of the folder.', 'جهّز مكتبات مشروعك الموثوق واحذف التوكنات الحقيقية من النسخة التجريبية.')}</p><a target="_blank" rel="noopener" href="${repo}#quick-start">${tr('Read the setup guide', 'دليل التشغيل')}</a>`
     );
     return;
   }
   popup(
     tr('Run my bot', 'تشغيل بوتي'),
-    `<p>${tr('Use a project with discord.js 14, discord.py 2, Pycord, Nextcord or Disnake and its dependencies installed. A test token is supplied.', 'اختر مشروع discord.js 14 أو discord.py 2 أو Pycord أو Nextcord أو Disnake مع مكتباته المثبتة. التطبيق يوفر توكن تجريبي.')}</p>
- <label for="dir">${tr('Project folder', 'مجلد المشروع')}</label><div class="row"><input required id="dir" name="dir" value="${html(lastDir)}" dir="ltr" placeholder="C:\Bots\Support">${button('browse', icon('folder', 16) + tr('Browse', 'اختيار'))}</div>
+    `<p>${tr('Use a project with discord.js 11–14, Eris, Oceanic.js, discord.py 2, Pycord, Nextcord or Disnake and its dependencies installed. A test token is supplied.', 'اختر مشروع discord.js 11–14, Eris, Oceanic.js أو discord.py 2 أو Pycord أو Nextcord أو Disnake مع مكتباته المثبتة. التطبيق يوفر توكن تجريبي.')}</p>
+ <label for="dir">${tr('Project folder', 'مجلد المشروع')}</label><div class="row"><input required id="dir" name="dir" value="${html(lastDir)}" dir="ltr" placeholder="C:\\Bots\\Support">${button('browse', icon('folder', 16) + tr('Browse', 'اختيار'))}</div>
  ${field('entry', tr('Entry file · optional', 'ملف التشغيل · اختياري'), lastEntry, 'placeholder="Auto · index.js, bot.py, …" maxlength="400"')}
  <details><summary>${tr('Server settings', 'إعدادات السيرفر')}</summary>${configForm()}</details>
  <label class="row check"><input name="keep" type="checkbox" checked><span>${tr('Keep members, roles, bans and channels if IDs and member count match. Messages are cleared.', 'احتفظ بالأعضاء والرتب والحظر والقنوات إذا تطابقت المعرّفات وعدد الأعضاء. سيتم مسح الرسائل.')}</span></label><label class="row check"><input id="trust" type="checkbox" required><span>${tr('I trust this code. It runs on my computer with file access. I removed real tokens and secrets.', 'أثق بهذا الكود. سيعمل على جهازي بصلاحية الوصول للملفات. أزلت التوكنات الحقيقية والأسرار.')}</span></label>`,
@@ -584,9 +698,32 @@ function commands() {
 }
 function suggest() {
   const filter = draft.value;
-  const choices = filter.startsWith('/')
-    ? commands().filter(([n]) => ('/' + n).startsWith(filter))
-    : [];
+  const mention = filter.match(/(?:^|\s)([@#])([^\s]*)$/u);
+  if (mention) {
+    const opts =
+      mention[1] === '#'
+        ? texts()
+            .filter((c) => !isDM(c))
+            .map((c) => [c.name, icon('hash'), '<#' + c.id + '>'])
+        : [
+            ...s.members.map((m) => [titleOf(m), avatar(m.user, 24), '<@' + m.user.id + '>']),
+            ...roleList()
+              .filter((r) => r.id !== s.id)
+              .map((r) => [r.name, dot(r), '<@&' + r.id + '>'])
+          ];
+    const list = opts
+      .filter(([name]) => name.toLowerCase().includes(mention[2].toLowerCase()))
+      .slice(0, 15);
+    $('suggestions').innerHTML = list
+      .map(([label, img, tag]) => button('complete', img + html(label), tag, ''))
+      .join('');
+    $('suggestions').hidden = !list.length;
+    return;
+  }
+  const choices =
+    !channel(cid)?.localParticipants && filter.startsWith('/')
+      ? commands().filter(([n]) => ('/' + n).startsWith(filter))
+      : [];
   $('suggestions').innerHTML = choices
     .map(([n, d]) =>
       button('insert', '<b>/' + html(n) + '</b><small>' + html(d) + '</small>', '/' + n, '')
@@ -594,24 +731,33 @@ function suggest() {
     .join('');
   $('suggestions').hidden = !choices.length;
 }
-function navigate(id) {
-  if (!texts().some((c) => c.id === id)) return;
+function navigate(id, record = true) {
+  if (id !== 'friends' && !texts().some((c) => c.id === id)) return;
+  if (record && cid && id !== cid) {
+    box().history.push(cid);
+    if (box().history.length > 100) box().history.shift();
+    box().future.length = 0;
+  }
+  saveDraft();
+  closeFloat();
+  dialog.close();
+  actions.closeNotice();
   cid = id;
+  if (channel(cid)?.parent_id) closed.delete(channel(cid).parent_id);
+  restoreDraft();
+  actions.detach();
   main.classList.remove('sidebar', 'people');
   $('search').value = '';
-  draft.value = '';
   suggest();
   render(true);
-  draft.focus();
+  if (cid !== 'friends') draft.focus();
 }
 async function click(b) {
   const { act: op, id, mid } = b.dataset;
+  if (actions[op]) return actions[op](id, b);
   if (op === 'close') return dialog.close();
   if (op === 'language' || b.id === 'language') {
-    ar = !ar;
-    document.documentElement.dir = ar ? 'rtl' : 'ltr';
-    document.documentElement.lang = ar ? 'ar' : 'en';
-    $('language').textContent = ar ? 'English' : 'العربية';
+    setLanguage(!ar);
     render();
     return;
   }
@@ -684,58 +830,12 @@ async function click(b) {
       tr('Server settings', 'إعدادات السيرفر'),
       field('name', tr('Server name', 'اسم السيرفر'), s.name) +
         `<code>Server ID  ${html(s.id)}\nBot ID     ${html(s.bot.id)}</code>
-  <div class="row">${button('new', tr('New server', 'سيرفر جديد'))}${button('addChannel', tr('New channel', 'قناة جديدة'))}${button('add', tr('Add member', 'إضافة عضو'))}${button('newRole', tr('New role', 'رتبة جديدة'))}${button('bans', tr('Bans', 'المحظورون'))}${projectName ? button('demo', tr('Return to demo', 'العودة للتجربة')) : ''}</div>`,
+  <div class="row">${button('new', tr('New server', 'سيرفر جديد'))}${button('addChannel', tr('New channel', 'قناة جديدة'))}${button('add', tr('Add member', 'إضافة عضو'))}${button('roles', roleTitle())}${button('audit', tr('Audit Log', 'سجل التدقيق'))}${button('appearance', prefTitle())}${button('bans', tr('Bans', 'المحظورون'))}${projectName ? button('demo', tr('Return to demo', 'العودة للتجربة')) : ''}</div>`,
       saveText(),
       (fd) => act('rename', fd.get('name'))
     );
   }
   if (op === 'add') return simple('add', tr('Member name', 'اسم العضو'));
-  if (op === 'newRole') return simple('newRole', tr('Role name', 'اسم الرتبة'));
-  if (op === 'addChannel') {
-    const cats = s.channels.filter((c) => c.type === 4);
-    return popup(
-      tr('Create channel', 'إنشاء قناة'),
-      field('name', tr('Channel name', 'اسم القناة')) +
-        '<label for="type">' +
-        tr('Type', 'النوع') +
-        '</label><select name="type" id="type"><option value="0">' +
-        tr('Text', 'نصية') +
-        '</option><option ' +
-        (id === 'voice' ? 'selected' : '') +
-        ' value="2">' +
-        tr('Voice', 'صوتية') +
-        '</option><option value="4">' +
-        tr('Category', 'تصنيف') +
-        '</option></select><label for="parent">' +
-        tr('Category', 'التصنيف') +
-        '</label><select name="parent" id="parent"><option value="">—</option>' +
-        cats
-          .map(
-            (c) =>
-              `<option value="${html(c.id)}" ${c.id === id ? 'selected' : ''}>${html(c.name)}</option>`
-          )
-          .join('') +
-        '</select>',
-      tr('Create', 'إنشاء'),
-      async (fd) => {
-        const before = new Set(s.channels.map((c) => c.id));
-        await act('newChannel', fd.get('name'), {
-          type: Number(fd.get('type')),
-          parent: fd.get('type') === '4' ? '' : fd.get('parent')
-        });
-        const ch = texts().find((c) => !before.has(c.id));
-        if (ch) navigate(ch.id);
-      }
-    );
-  }
-  if (op === 'channelInfo') {
-    const c = channel(cid);
-    if (!c) return click({ dataset: { act: 'addChannel' } });
-    return popup(
-      '#' + c.name,
-      `<p>${html(c.topic)}</p><code>Channel ID  ${html(c.id)}</code><p>${tr('Members with access', 'الأعضاء الذين يمكنهم الدخول')} · ${s.members.filter((m) => permissionsFor(s, m.user.id, c) & 1024n).length}</p>${button('deleteChannel', tr('Delete channel', 'حذف القناة'), c.id, 'danger')}`
-    );
-  }
   if (op === 'deleteChannel')
     return popup(
       tr('Delete channel?', 'حذف القناة؟'),
@@ -743,11 +843,6 @@ async function click(b) {
       tr('Delete', 'حذف'),
       () => act(op, null, { cid: id })
     );
-  if (op === 'voice' || op === 'leave') {
-    await act('voice', op === 'voice' ? id : null);
-    toast(tr('Simulated voice state · no audio', 'محاكاة حالة الاتصال بدون صوت'));
-    return;
-  }
   if (op === 'actors')
     return popup(
       tr('Switch member', 'تبديل العضو'),
@@ -757,39 +852,34 @@ async function click(b) {
         .join('')
     );
   if (op === 'switch') {
+    saveDraft();
+    actions.closeNotice();
+    if (homeView()) cid = 'friends';
+    $('friends').innerHTML = '';
     uid = id;
+    actions.detach();
+    const voice = s.voice_states.find((v) => v.user_id === uid);
+    muted = !!voice?.self_mute;
+    deafened = !!voice?.self_deaf;
+    closeFloat();
+    replyId = '';
     dialog.close();
     main.classList.remove('people', 'sidebar');
-    draft.value = '';
+    if (cid !== 'friends' && !texts().some((c) => c.id === cid))
+      cid = texts().find((c) => !isDM(c))?.id;
+    restoreDraft();
     $('search').value = '';
     suggest();
     render(true);
     return;
   }
-  if (op === 'person') {
-    const m = member(id);
-    if (!m) return;
-    return popup(
-      titleOf(m),
-      `<div class="row">${portrait(m.user)}${button('switch', tr('Act as ', 'التبديل إلى ') + html(titleOf(m)), id, 'action')}</div>
-  <code>User ID  ${html(id)}</code><p>${tr('Roles', 'الرتب')}</p>${s.roles
-    .slice(1)
-    .map(
-      (r) =>
-        `<label class="row"><input type="checkbox" name="roles" value="${html(r.id)}" ${m.roles.includes(r.id) ? 'checked' : ''}>${html(r.name)}</label>`
-    )
-    .join('')}
-  <div class="row">${button('newRole', tr('New role', 'رتبة جديدة'))}${s.owner_id !== id ? button('kick', tr('Kick', 'طرد'), id) + button('ban', tr('Ban', 'حظر'), id, 'danger') : ''}</div>`,
-      tr('Save roles', 'حفظ الرتب'),
-      (fd) => act('role', id, { roles: fd.getAll('roles') })
-    );
-  }
   if (op === 'kick' || op === 'ban')
     return popup(
       titleOf(member(id)),
-      tr('Apply this action to the virtual member?', 'تطبيق هذا الإجراء على العضو الافتراضي؟'),
+      tr('Apply this action to the virtual member?', 'تطبيق هذا الإجراء على العضو الافتراضي؟') +
+        field('reason', tr('Reason', 'السبب'), '', 'maxlength="512"'),
       op === 'kick' ? tr('Kick', 'طرد') : tr('Ban', 'حظر'),
-      () => act(op, id)
+      (fd) => act(op, id, { reason: fd.get('reason') })
     );
   if (op === 'bans')
     return popup(
@@ -871,6 +961,12 @@ async function click(b) {
             '</div>'
           : '') +
         '<div class="row">' +
+        (!msg.privateTo ? button('reply', tr('Reply', 'رد'), id) : '') +
+        (!msg.privateTo && permissionsFor(s, uid, channel(cid)) & bit(51)
+          ? button('pin', msg.pinned ? tr('Unpin', 'إلغاء التثبيت') : tr('Pin', 'تثبيت'), id)
+          : '') +
+        button('bookmark', icon('bookmark', 16) + saveLabel(id), id) +
+        button('copy', tr('Copy ID', 'نسخ المعرّف'), id) +
         (mine ? button('edit', tr('Edit', 'تعديل'), id) : '') +
         (mine || permissionsFor(s, uid, channel(cid)) & 8192n
           ? button('delete', tr('Delete', 'حذف'), id, 'danger')
@@ -895,6 +991,29 @@ async function click(b) {
     dialog.close();
     return;
   }
+  if (op === 'multi') {
+    const options = [...b.nextElementSibling.content.querySelectorAll('option')];
+    const component = componentChildren(
+      s.messages.find((m) => m.id === mid)?.components || []
+    ).find((c) => c.custom_id === id);
+    if (!component) return;
+    return popup(
+      component.placeholder || tr('Choose options', 'اختر الخيارات'),
+      '<p>' +
+        (component.min_values ?? 1) +
+        ' – ' +
+        (component.max_values ?? 1) +
+        '</p>' +
+        options
+          .map(
+            (o) =>
+              `<label class="choice"><span>${html(o.textContent)}</span><input type="checkbox" value="${html(o.value)}" name="choice"></label>`
+          )
+          .join(''),
+      tr('Submit', 'إرسال'),
+      (fd) => act('click', id, { mid, values: fd.getAll('choice') })
+    );
+  }
   if (op === 'component') {
     b.disabled = true;
     try {
@@ -907,7 +1026,7 @@ async function click(b) {
   if (op === 'help')
     return popup(
       tr('GuildReel guide', 'دليل GuildReel'),
-      `<p>${tr('Choose a member on the right to act as them. Use the + in the server rail to set the member count. Use the channel controls to inspect IDs.', 'اختر عضو من القائمة لتجرب السيرفر بحسابه. اضغط + في شريط السيرفرات لتحديد عدد الأعضاء. افتح إعدادات القناة لمعرفة معرّفها.')}</p><p>${tr('Demo commands', 'أوامر البوت التجريبي')}</p><code>/ping\n/ticket\n/ban @Leo   (Sam)</code><p>${tr('The local runner supports parts of discord.js 14 and discord.py 2. State lives in memory. The separate Reels tool records scripted scenarios.', 'التطبيق المحلي يدعم أجزاء من discord.js 14 وdiscord.py 2. يتم حفظ الحالة في الذاكرة مؤقتًا. أداة Reels منفصلة لتسجيل السيناريوهات الجاهزة.')}</p>
+      `<p>${tr('Choose a member on the right to act as them. Use the + in the server rail to set the member count. Use the channel controls to inspect IDs.', 'اختر عضو من القائمة لتجرب السيرفر بحسابه. اضغط + في شريط السيرفرات لتحديد عدد الأعضاء. افتح إعدادات القناة لمعرفة معرّفها.')}</p><p>${tr('Demo commands', 'أوامر البوت التجريبي')}</p><code>/ping\n/ticket\n/ban @Leo   (Sam)</code><p>${tr('The local runner supports parts of discord.js 11–14, Eris, Oceanic.js and discord.py 2. State lives in memory. The separate Reels tool records scripted scenarios.', 'التطبيق المحلي يدعم أجزاء من discord.js 11–14, Eris, Oceanic.js وdiscord.py 2. يتم حفظ الحالة في الذاكرة مؤقتًا. أداة Reels منفصلة لتسجيل السيناريوهات الجاهزة.')}</p>
  <div class="row">${button('bot', tr('Run my bot', 'تشغيل بوتي'), '', 'action')} <a href="reels.html" target="_blank" rel="noopener">${icon('film')} Reels</a> · <a href="${repo}" target="_blank" rel="noopener">GitHub</a> · <a href="https://discord.gg/wx2evxe9bg" target="_blank" rel="noopener">Community</a></div>`
     );
 }
@@ -928,34 +1047,50 @@ $('chat').onchange = (e) => {
   el.selectedIndex = 0;
 };
 $('search').oninput = () => chat(true);
-draft.oninput = suggest;
+draft.oninput = () => {
+  draft.dir = draft.value ? 'auto' : ar ? 'rtl' : 'ltr';
+  suggest();
+};
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
+    if (!dialog.open && !floating.open && $('suggestions').hidden && replyId) actions.clearReply();
     main.classList.remove('people', 'sidebar');
     $('suggestions').hidden = true;
   }
 });
 $('send').onsubmit = async (e) => {
   e.preventDefault();
-  if (!draft.value.trim() || draft.disabled) return;
+  if ((!draft.value.trim() && !$('upload').files.length) || draft.disabled || $('sendBtn').disabled)
+    return;
   const original = draft.value.trim();
+  const fromRoom = cid,
+    author = uid;
   const value = original.startsWith('/')
     ? original
     : original.replace(/@([^\s,!?]+)/gu, (full, name) => {
         const m = s.members.find((m) => m.user.username.toLowerCase() === name.toLowerCase());
-        return m ? '<@' + m.user.id + '>' : full;
+        const r = s.roles.find((r) => r.id !== s.id && r.name.toLowerCase() === name.toLowerCase());
+        return m ? '<@' + m.user.id + '>' : r ? '<@&' + r.id + '>' : full;
       });
   draft.value = '';
   $('search').value = '';
   suggest();
   try {
-    await act('send', value);
+    $('sendBtn').disabled = true;
+    await act('send', value, { reply: replyId });
+    if (cid !== fromRoom || uid !== author) return;
+    actions.detach();
+    replyId = '';
+    renderReply();
     stream.scrollTop = stream.scrollHeight;
   } catch (e) {
     failed(e);
-    if (!draft.value) draft.value = original;
+    if (!draft.value && cid === fromRoom && uid === author) draft.value = original;
   }
+  $('sendBtn').disabled = draft.disabled;
   draft.focus();
 };
+initControls();
+initDesktop();
 if (key) sync();
 else demo({});
